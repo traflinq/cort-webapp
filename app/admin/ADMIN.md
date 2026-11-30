@@ -76,7 +76,7 @@ Super-admin-only routes use `SuperAdminPage` (e.g. Staff & Permissions).
 
 - Light/dark toggle in the top bar and account menu. Stored in `localStorage` key `cort-admin-theme` (default: light);
   `useAdminTheme()` exposes `theme`, `setTheme`, `toggle`.
-- Dark mode uses a neutral graphite palette scoped to the admin portal (`html:not([data-theme="light"]):has(.admin-portal)` in `globals.css`); company/vendor keep the shared dark tokens. Chart colours mirror it in `ui/chart-theme.ts`.
+- One neutral (zinc) palette with a coral-orange accent is defined on `:root` (dark, the default) and `[data-theme="light"]` in `globals.css`, and every portal, auth page and public page uses it. Chart colours mirror it in `ui/chart-theme.ts`; Google Maps hex in `MAP_COLORS` (`routes/RouteCommandBar.tsx`).
 - Sidebar is a hover/focus-to-expand icon rail that overlays the page (no persisted state).
 - The old `admin-theme.css` dark-mode bridge and `admin-styles.ts` helpers were removed; every page uses the tokens above.
 

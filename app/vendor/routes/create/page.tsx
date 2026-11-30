@@ -182,7 +182,7 @@ export default function VendorCreateRoutePage() {
 
     const mapPolylines: MapPolyline[] =
         routePolyline.length >= 2
-            ? [{ positions: routePolyline, color: "#0C225E" }]
+            ? [{ positions: routePolyline, color: "#52525b" }]
             : stops.length > 1
             ? [{ positions: stops.map((s) => [s.lat, s.lng] as [number, number]), color: "#2563eb" }]
             : [];
@@ -192,8 +192,8 @@ export default function VendorCreateRoutePage() {
             <div className="p-6 flex items-center justify-center min-h-[50vh]">
                 <div className="text-center max-w-sm">
                     <div className="text-4xl mb-4">🚌</div>
-                    <h2 className="text-lg font-bold text-gray-800 mb-2">Shuttle Routes Unavailable</h2>
-                    <p className="text-sm text-gray-500">
+                    <h2 className="text-lg font-bold text-fg mb-2">Shuttle Routes Unavailable</h2>
+                    <p className="text-sm text-fg-muted">
                         Your link to this company does not include shuttle service.
                     </p>
                 </div>
@@ -206,8 +206,8 @@ export default function VendorCreateRoutePage() {
             {/* Header */}
             <div className="flex justify-between items-center shrink-0">
                 <div>
-                    <h1 className="text-2xl font-bold text-[#0c225e]">Create New Route</h1>
-                    <p className="text-sm text-gray-500 mt-1">
+                    <h1 className="text-2xl font-bold text-fg">Create New Route</h1>
+                    <p className="text-sm text-fg-muted mt-1">
                         Company:{" "}
                         <span className="font-medium">
                             {selectedLink?.companies?.name ?? `Link #${selectedLink?.id}`}
@@ -235,7 +235,7 @@ export default function VendorCreateRoutePage() {
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 flex-1 min-h-0">
                 {/* Left Panel */}
-                <div className="bg-white rounded-xl border border-gray-200 p-4 flex flex-col h-full overflow-hidden gap-4">
+                <div className="bg-card rounded-xl border border-line p-4 flex flex-col h-full overflow-hidden gap-4">
                     {/* Route Details */}
                     <div className="space-y-3 shrink-0">
                         <div>
@@ -255,7 +255,7 @@ export default function VendorCreateRoutePage() {
                             <input
                                 readOnly
                                 value={selectedLink?.companies?.name ?? (selectedLink ? `Link #${selectedLink.id}` : "")}
-                                className={`${inputCls} bg-gray-50 text-gray-500 cursor-default`}
+                                className={`${inputCls} bg-subtle text-fg-muted cursor-default`}
                             />
                         </div>
 
@@ -302,7 +302,7 @@ export default function VendorCreateRoutePage() {
                             clearOnSelect
                             className="mt-1"
                         />
-                        <p className="text-xs text-gray-400 mt-1.5">
+                        <p className="text-xs text-fg-muted mt-1.5">
                             Or click anywhere on the map to pin a stop.
                         </p>
                     </div>
@@ -312,14 +312,14 @@ export default function VendorCreateRoutePage() {
                         <div className="flex items-center justify-between mb-2">
                             <h3 className="font-semibold text-sm">
                                 Stops
-                                <span className="ml-1.5 text-xs text-gray-400 font-normal">
+                                <span className="ml-1.5 text-xs text-fg-muted font-normal">
                                     ({stops.length})
                                 </span>
                             </h3>
                         </div>
 
                         {stops.length === 0 && (
-                            <p className="text-sm text-gray-400 italic text-center py-6">
+                            <p className="text-sm text-fg-muted italic text-center py-6">
                                 No stops yet — search above or click the map.
                             </p>
                         )}
@@ -328,10 +328,10 @@ export default function VendorCreateRoutePage() {
                             {stops.map((stop, index) => (
                                 <div
                                     key={stop.id}
-                                    className="border border-gray-200 rounded-lg p-3 bg-gray-50 group"
+                                    className="border border-line rounded-lg p-3 bg-subtle group"
                                 >
                                     <div className="flex items-center gap-2 mb-2">
-                                        <GripVertical className="w-4 h-4 text-gray-300 shrink-0" />
+                                        <GripVertical className="w-4 h-4 text-fg-placeholder shrink-0" />
                                         <span
                                             className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0"
                                             style={{
@@ -348,37 +348,37 @@ export default function VendorCreateRoutePage() {
                                         <input
                                             value={stop.name}
                                             onChange={(e) => handleStopChange(stop.id, "name", e.target.value)}
-                                            className="border border-gray-200 rounded px-2 py-1 text-sm flex-1 focus:outline-none focus:ring-1 focus:ring-[#f47f00]"
+                                            className="border border-line rounded px-2 py-1 text-sm flex-1 focus:outline-none focus:ring-1 focus:ring-ring"
                                         />
                                         <button
                                             type="button"
                                             onClick={() => handleRemoveStop(stop.id)}
-                                            className="opacity-0 group-hover:opacity-100 transition-opacity text-red-400 hover:text-red-600 p-0.5 shrink-0"
+                                            className="opacity-0 group-hover:opacity-100 transition-opacity text-danger-ink hover:text-danger-ink p-0.5 shrink-0"
                                         >
                                             <Trash2 className="w-4 h-4" />
                                         </button>
                                     </div>
                                     <div className="grid grid-cols-2 gap-2 text-xs pl-10">
                                         <div>
-                                            <label className="block text-gray-500 mb-0.5">AM pickup</label>
+                                            <label className="block text-fg-muted mb-0.5">AM pickup</label>
                                             <input
                                                 type="time"
                                                 value={stop.morningEta}
                                                 onChange={(e) => handleStopChange(stop.id, "morningEta", e.target.value)}
-                                                className="border border-gray-200 rounded px-1.5 py-0.5 w-full text-xs focus:outline-none focus:ring-1 focus:ring-[#f47f00]"
+                                                className="border border-line rounded px-1.5 py-0.5 w-full text-xs focus:outline-none focus:ring-1 focus:ring-ring"
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-gray-500 mb-0.5">PM dropoff</label>
+                                            <label className="block text-fg-muted mb-0.5">PM dropoff</label>
                                             <input
                                                 type="time"
                                                 value={stop.eveningEta}
                                                 onChange={(e) => handleStopChange(stop.id, "eveningEta", e.target.value)}
-                                                className="border border-gray-200 rounded px-1.5 py-0.5 w-full text-xs focus:outline-none focus:ring-1 focus:ring-[#f47f00]"
+                                                className="border border-line rounded px-1.5 py-0.5 w-full text-xs focus:outline-none focus:ring-1 focus:ring-ring"
                                             />
                                         </div>
                                     </div>
-                                    <p className="text-[10px] text-gray-400 pl-10 mt-1">
+                                    <p className="text-[10px] text-fg-muted pl-10 mt-1">
                                         {stop.lat.toFixed(5)}, {stop.lng.toFixed(5)}
                                     </p>
                                 </div>
@@ -387,15 +387,15 @@ export default function VendorCreateRoutePage() {
                     </div>
 
                     {stops.length >= 2 && (
-                        <div className="shrink-0 flex items-center gap-2 text-xs text-gray-400 border-t pt-2">
-                            <div className="w-2 h-2 rounded-full bg-[#0C225E]" />
+                        <div className="shrink-0 flex items-center gap-2 text-xs text-fg-muted border-t pt-2">
+                            <div className="w-2 h-2 rounded-full bg-[#52525b]" />
                             Road-following route via Google Maps
                         </div>
                     )}
                 </div>
 
                 {/* Map Panel */}
-                <div className="bg-white rounded-xl border border-gray-200 overflow-hidden lg:col-span-2 h-full">
+                <div className="bg-card rounded-xl border border-line overflow-hidden lg:col-span-2 h-full">
                     <Map
                         height="100%"
                         onMapClick={handleMapClick}
@@ -409,12 +409,12 @@ export default function VendorCreateRoutePage() {
     );
 }
 
-const labelCls = "block text-xs font-medium text-gray-700 mb-1";
+const labelCls = "block text-xs font-medium text-fg-secondary mb-1";
 const inputCls =
-    "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[#f47f00]";
+    "w-full border border-line-strong rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring";
 const selectCls =
-    "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[#f47f00]";
+    "w-full border border-line-strong rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring";
 const saveBtnCls =
-    "bg-[#f47f00] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#d96e00] disabled:opacity-50";
+    "bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-hover disabled:opacity-50";
 const cancelBtnCls =
-    "border border-gray-300 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-50";
+    "border border-line-strong text-fg-secondary px-4 py-2 rounded-lg text-sm font-medium hover:bg-row-hover";

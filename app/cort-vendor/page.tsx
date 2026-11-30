@@ -100,7 +100,7 @@ export default function CortVendorDashboardPage() {
     );
     const stopMarkers: MapMarker[] = [...stops.entries()]
       .filter(([, s]) => s.office)
-      .map(([id, s]) => ({ id: `office-${id}`, position: [s.lat, s.lng] as [number, number], label: s.name, color: "#f47f00" }));
+      .map(([id, s]) => ({ id: `office-${id}`, position: [s.lat, s.lng] as [number, number], label: s.name, color: "#e2622a" }));
     const vehicleMarkers: MapMarker[] = liveTrips.flatMap((t) => {
       const c = vehicleCoords[String(t.id)];
       const lat = c?.lat || t.last_lat;

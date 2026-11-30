@@ -179,7 +179,7 @@ export default function CompanyRouteTrackingPage() {
         const lines: MapPolyline[] = [
             {
                 positions: allPoints,
-                color: '#0C225E',
+                color: '#52525b',
                 weight: 4,
                 opacity: 0.2,
             }
@@ -210,7 +210,7 @@ export default function CompanyRouteTrackingPage() {
                 });
             }
         } else {
-            // If no driver yet, show the full line as solid orange or navy
+            // If no driver yet, show the full line in solid orange
             lines.push({
                 positions: allPoints,
                 color: '#e2622a',

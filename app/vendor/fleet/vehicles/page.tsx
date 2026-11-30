@@ -127,46 +127,46 @@ export default function VendorVehiclesPage() {
         <div className="p-6 space-y-6">
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-2xl font-bold text-[#0c225e]">Fleet — Vehicles</h1>
-                    <p className="text-sm text-gray-500 mt-1">Manage your vendor fleet vehicles</p>
+                    <h1 className="text-2xl font-bold text-fg">Fleet — Vehicles</h1>
+                    <p className="text-sm text-fg-muted mt-1">Manage your vendor fleet vehicles</p>
                 </div>
                 <button onClick={() => { resetForm(); setShowAdd(true); }} className={saveBtnCls}>+ Add Vehicle</button>
             </div>
 
-            <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+            <div className="bg-card rounded-xl border border-line overflow-hidden">
                 <table className="w-full text-sm">
-                    <thead className="bg-gray-50 border-b border-gray-200">
+                    <thead className="bg-subtle border-b border-line">
                         <tr>
                             {["Plate", "Make / Model", "Year", "Category", "Seats", "Status", "Actions"].map((h) => (
-                                <th key={h} className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{h}</th>
+                                <th key={h} className="px-4 py-3 text-left text-xs font-medium text-fg-muted uppercase">{h}</th>
                             ))}
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100">
+                    <tbody className="divide-y divide-line">
                         {loading ? (
-                            <tr><td colSpan={7} className="px-4 py-8 text-center text-gray-400">Loading…</td></tr>
+                            <tr><td colSpan={7} className="px-4 py-8 text-center text-fg-muted">Loading…</td></tr>
                         ) : vehicles.length === 0 ? (
-                            <tr><td colSpan={7} className="px-4 py-8 text-center text-gray-400">No vehicles in your fleet yet</td></tr>
+                            <tr><td colSpan={7} className="px-4 py-8 text-center text-fg-muted">No vehicles in your fleet yet</td></tr>
                         ) : vehicles.map((v) => (
-                            <tr key={v.id} className="hover:bg-gray-50">
+                            <tr key={v.id} className="hover:bg-row-hover">
                                 <td className="px-4 py-3 font-mono text-xs font-medium">{v.plate_number}</td>
                                 <td className="px-4 py-3">{v.make} {v.model}</td>
                                 <td className="px-4 py-3">{v.year}</td>
                                 <td className="px-4 py-3">{formatVehicleCategory(v.category)}</td>
                                 <td className="px-4 py-3">
                                     {v.seat_capacity ? v.seat_capacity : (
-                                        <button onClick={() => openEdit(v)} className="text-xs font-medium text-amber-700 hover:underline" title="Seats are needed for occupancy and route recommendations">Add seats</button>
+                                        <button onClick={() => openEdit(v)} className="text-xs font-medium text-warning-ink hover:underline" title="Seats are needed for occupancy and route recommendations">Add seats</button>
                                     )}
                                 </td>
                                 <td className="px-4 py-3">
-                                    <span className={cx("inline-flex px-2 py-0.5 rounded-full text-xs font-medium", v.status === "ACTIVE" ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500")}>
+                                    <span className={cx("inline-flex px-2 py-0.5 rounded-full text-xs font-medium", v.status === "ACTIVE" ? "bg-success-soft text-success-ink" : "bg-subtle text-fg-muted")}>
                                         {v.status ?? "—"}
                                     </span>
                                 </td>
                                 <td className="px-4 py-3">
                                     <div className="flex gap-2">
-                                        <button onClick={() => openEdit(v)} className="text-xs text-blue-600 hover:underline">Edit</button>
-                                        <button onClick={() => handleDeactivate(v.id)} className="text-xs text-red-500 hover:underline">Remove</button>
+                                        <button onClick={() => openEdit(v)} className="text-xs text-info-ink hover:underline">Edit</button>
+                                        <button onClick={() => handleDeactivate(v.id)} className="text-xs text-danger-ink hover:underline">Remove</button>
                                     </div>
                                 </td>
                             </tr>
@@ -177,11 +177,11 @@ export default function VendorVehiclesPage() {
 
             {/* Add/Edit Modal */}
             {(showAdd || editingVehicle) && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-                    <div className="bg-white rounded-xl shadow-xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay">
+                    <div className="bg-card rounded-xl shadow-xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto">
                         <div className="flex items-center justify-between mb-4">
-                            <h2 className="text-lg font-semibold text-gray-900">{editingVehicle ? "Edit Vehicle" : "Add Vehicle"}</h2>
-                            <button onClick={() => { setShowAdd(false); setEditingVehicle(null); }} className="text-gray-400 hover:text-gray-600 text-xl">×</button>
+                            <h2 className="text-lg font-semibold text-fg">{editingVehicle ? "Edit Vehicle" : "Add Vehicle"}</h2>
+                            <button onClick={() => { setShowAdd(false); setEditingVehicle(null); }} className="text-fg-muted hover:text-fg-secondary text-xl">×</button>
                         </div>
                         <form onSubmit={editingVehicle ? handleEdit : handleAdd} className="space-y-4">
                             <div className="grid grid-cols-2 gap-3">
@@ -230,12 +230,12 @@ export default function VendorVehiclesPage() {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
     return (
         <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1">{label}</label>
+            <label className="block text-xs font-medium text-fg-secondary mb-1">{label}</label>
             {children}
         </div>
     );
 }
 
-const inputCls = "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[#f47f00]";
-const saveBtnCls = "bg-[#f47f00] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#d96e00] disabled:opacity-50";
-const cancelBtnCls = "border border-gray-300 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-50";
+const inputCls = "w-full border border-line-strong rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring";
+const saveBtnCls = "bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-hover disabled:opacity-50";
+const cancelBtnCls = "border border-line-strong text-fg-secondary px-4 py-2 rounded-lg text-sm font-medium hover:bg-row-hover";

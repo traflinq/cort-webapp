@@ -243,7 +243,7 @@ export default function CompanyCreateRoutePage() {
 
     const mapPolylines: MapPolyline[] =
         routePolyline.length >= 2
-            ? [{ positions: routePolyline, color: "#0C225E" }]
+            ? [{ positions: routePolyline, color: "#52525b" }]
             : orderedStops.length > 1
             ? [{ positions: orderedStops.map((s) => [s.lat, s.lng] as [number, number]), color: "#2563eb" }]
             : [];

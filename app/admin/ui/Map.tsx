@@ -441,7 +441,7 @@ export default function Map({
       const line = new google.maps.Polyline({
         path,
         map: mapRef.current!,
-        strokeColor: pl.color ?? '#0C225E',
+        strokeColor: pl.color ?? '#52525b',
         strokeWeight: pl.weight ?? 4,
         strokeOpacity: isDashed ? 0 : (pl.opacity ?? 0.85),
         ...(isDashed ? {
