@@ -12,20 +12,20 @@ import { Card, EmptyState, PageHeader, focusRing } from '@/app/admin/ui';
 import { formatTime, initials as initialsFmt } from '@/app/admin/lib/format';
 
 /**
- * Google Maps needs raw hex. These mirror the light chart palette (chart-1 orange,
- * chart-2 blue, chart-3 green, chart-4 violet, chart-6 amber) and brand navy, so
- * map legends and badges stay consistent with the rest of the portal.
+ * Google Maps needs raw hex. These mirror the light chart palette in globals.css (chart-1 orange,
+ * chart-2 blue, chart-3 green, chart-4 violet, chart-5 amber) plus a zinc route line, so map
+ * legends and badges stay consistent with the rest of the portal. Map tiles are always light.
  */
 export const MAP_COLORS = {
-    office: '#e5700a',
-    pickup: '#2a78d6',
-    highlighted: '#6250d6',
-    editing: '#eda100',
-    draft: '#1baf7a',
-    route: '#0c225e',
-    fallback: '#2a78d6',
-    geofence: '#2a78d6',
-    geofenceSaved: '#e5700a',
+    office: '#e2622a',
+    pickup: '#6e7ff0',
+    highlighted: '#9b4fc4',
+    editing: '#c08400',
+    draft: '#2a9f59',
+    route: '#52525b',
+    fallback: '#6e7ff0',
+    geofence: '#6e7ff0',
+    geofenceSaved: '#e2622a',
 } as const;
 
 /**

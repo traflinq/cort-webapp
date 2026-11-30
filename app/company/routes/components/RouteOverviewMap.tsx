@@ -73,7 +73,7 @@ export function RouteOverviewMap({ routeId, stops, refreshKey = 0 }: RouteOvervi
 
   const mapPolylines: MapPolyline[] = useMemo(() => {
     if (savedPolyline.length >= 2) {
-      return [{ positions: savedPolyline, color: "#0C225E" }];
+      return [{ positions: savedPolyline, color: "#52525b" }];
     }
     if (dirStops.length > 1) {
       return [{

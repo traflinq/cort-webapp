@@ -26,20 +26,22 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   }
 
   return (
-    <ProtectedRoute allowedRoles={[UserRole.SUPER_ADMIN, UserRole.INTERNAL_STAFF]} redirectTo="/admin/login">
-      <Provider store={adminStore}>
-        <AdminThemeProvider>
-          <AdminAbilityProvider>
-            <TooltipProvider delayDuration={300} skipDelayDuration={200}>
-              <ConfirmProvider>
-                <div className="admin-portal">
+    // .admin-portal sits outside ProtectedRoute so its auth spinner and the blank frame before a
+    // redirect (e.g. on logout) keep the portal palette instead of the :root fallback colours.
+    <div className="admin-portal">
+      <ProtectedRoute allowedRoles={[UserRole.SUPER_ADMIN, UserRole.INTERNAL_STAFF]} redirectTo="/admin/login">
+        <Provider store={adminStore}>
+          <AdminThemeProvider>
+            <AdminAbilityProvider>
+              <TooltipProvider delayDuration={300} skipDelayDuration={200}>
+                <ConfirmProvider>
                   <AdminShell>{children}</AdminShell>
-                </div>
-              </ConfirmProvider>
-            </TooltipProvider>
-          </AdminAbilityProvider>
-        </AdminThemeProvider>
-      </Provider>
-    </ProtectedRoute>
+                </ConfirmProvider>
+              </TooltipProvider>
+            </AdminAbilityProvider>
+          </AdminThemeProvider>
+        </Provider>
+      </ProtectedRoute>
+    </div>
   );
 }

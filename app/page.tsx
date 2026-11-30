@@ -16,7 +16,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-background text-foreground selection:bg-orange/20 selection:text-orange">
       {/* Navigation */}
-      <header className="sticky top-0 z-50 border-b border-border/40 bg-white/80 backdrop-blur-md">
+      <header className="sticky top-0 z-50 border-b border-border/40 bg-card/80 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
           <div className="flex items-center gap-2">
             <img
@@ -28,7 +28,7 @@ export default function Home() {
           <div className="flex items-center gap-4">
             <Link
               href="/login"
-              className="group inline-flex items-center justify-center rounded-lg bg-navy px-5 py-2 text-sm font-semibold text-white transition-all hover:bg-navy/90 hover:shadow-lg hover:shadow-navy/20 active:scale-95"
+              className="group inline-flex items-center justify-center rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-white transition-all hover:bg-primary-hover hover:shadow-lg hover:shadow-brand/20 active:scale-95"
             >
               Sign In
               <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -39,24 +39,24 @@ export default function Home() {
 
       <main>
         {/* Hero Section */}
-        <section className="relative overflow-hidden bg-gradient-to-b from-surface to-white pt-24 pb-32">
+        <section className="relative overflow-hidden bg-gradient-to-b from-surface to-page pt-24 pb-32">
           {/* Background decoration */}
-          <div className="absolute top-0 left-1/2 -z-10 h-[600px] w-[600px] -translate-x-1/2 rounded-full bg-blue/5 blur-3xl" />
+          <div className="absolute top-0 left-1/2 -z-10 h-[600px] w-[600px] -translate-x-1/2 rounded-full bg-info-soft blur-3xl" />
           <div className="absolute bottom-0 right-0 -z-10 h-[400px] w-[400px] translate-y-1/3 rounded-full bg-orange/5 blur-3xl" />
 
           <div className="mx-auto max-w-7xl px-6 text-center">
-            <div className="mx-auto mb-6 flex w-fit items-center gap-2 rounded-full border border-blue/20 bg-blue/5 px-3 py-1 text-xs font-medium text-blue">
+            <div className="mx-auto mb-6 flex w-fit items-center gap-2 rounded-full border border-info-line bg-info-soft px-3 py-1 text-xs font-medium text-info-ink">
               <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-blue opacity-75"></span>
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-blue"></span>
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-info opacity-75"></span>
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-info"></span>
               </span>
               v2.1 Enterprise Availability
             </div>
 
 
-            <h1 className="mx-auto max-w-4xl text-5xl font-bold tracking-tight text-navy sm:text-6xl lg:text-7xl">
+            <h1 className="mx-auto max-w-4xl text-5xl font-bold tracking-tight text-fg sm:text-6xl lg:text-7xl">
               Enterprise Mobility, <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange to-purple">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange to-purple-solid">
                 Simplified.
               </span>
             </h1>
@@ -70,13 +70,13 @@ export default function Home() {
             <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
               <Link
                 href="/login"
-                className="inline-flex h-12 items-center justify-center rounded-lg bg-orange px-8 text-base font-semibold text-white transition-all hover:bg-orange/90 hover:shadow-lg hover:shadow-orange/25 active:scale-95"
+                className="inline-flex h-12 items-center justify-center rounded-lg bg-primary px-8 text-base font-semibold text-white transition-all hover:bg-primary-hover hover:shadow-lg hover:shadow-orange/25 active:scale-95"
               >
                 Access Portal
               </Link>
               <a
                 href="#features"
-                className="inline-flex h-12 items-center justify-center rounded-lg border border-border bg-white px-8 text-base font-medium text-navy transition-all hover:bg-surface hover:text-orange active:scale-95"
+                className="inline-flex h-12 items-center justify-center rounded-lg border border-border bg-card px-8 text-base font-medium text-fg transition-all hover:bg-surface hover:text-orange active:scale-95"
               >
                 Explore Modules
               </a>
@@ -85,7 +85,7 @@ export default function Home() {
         </section>
 
         {/* Stats Grid */}
-        <section className="border-y border-border bg-white">
+        <section className="border-y border-border bg-card">
           <div className="mx-auto grid max-w-7xl grid-cols-2 gap-px bg-border md:grid-cols-4">
             {[
               { label: "Active Operations", value: "Nationwide", icon: MapPin },
@@ -93,9 +93,9 @@ export default function Home() {
               { label: "User Satisfaction", value: "98.5%", icon: CheckCircle2 },
               { label: "Uptime", value: "99.9%", icon: BarChart3 },
             ].map((stat, i) => (
-              <div key={i} className="flex flex-col items-center justify-center bg-white p-8 text-center transition-colors hover:bg-surface/50">
+              <div key={i} className="flex flex-col items-center justify-center bg-card p-8 text-center transition-colors hover:bg-surface/50">
                 <stat.icon className="mb-3 h-6 w-6 text-muted" />
-                <div className="text-2xl font-bold text-navy">{stat.value}</div>
+                <div className="text-2xl font-bold text-fg">{stat.value}</div>
                 <div className="text-sm font-medium text-muted">{stat.label}</div>
               </div>
             ))}
@@ -109,7 +109,7 @@ export default function Home() {
               <h2 className="text-base font-semibold uppercase tracking-wider text-orange">
                 Platform Capabilities
               </h2>
-              <p className="mt-2 text-3xl font-bold tracking-tight text-navy sm:text-4xl">
+              <p className="mt-2 text-3xl font-bold tracking-tight text-fg sm:text-4xl">
                 Everything you need to run operations.
               </p>
               <p className="mt-4 max-w-2xl text-lg text-muted md:mx-auto">
@@ -125,13 +125,13 @@ export default function Home() {
                   title: "Super Admin Control",
                   desc: "The 'God Mode' for operations. Approve drivers, whitelist vehicles, assign routes, and configure pricing contracts from a single dashboard.",
                   icon: ShieldCheck,
-                  color: "text-purple"
+                  color: "text-purple-ink"
                 },
                 {
                   title: "Smart Booking Engine",
                   desc: "Intelligent dispatch system that matches employee requests with whitelisted vehicles based on contract rules and availability.",
                   icon: Smartphone,
-                  color: "text-blue"
+                  color: "text-info-ink"
                 },
                 {
                   title: "Hybrid Fleet Management",
@@ -143,13 +143,13 @@ export default function Home() {
                   title: "Company Portals",
                   desc: "Dedicated self-service portals for clients to manage employee rosters, view live tracking, and monitor spend.",
                   icon: Building2,
-                  color: "text-teal"
+                  color: "text-success-ink"
                 },
                 {
                   title: "Automated Invoicing",
                   desc: "Dynamic financial engine that handles complex B2B invoicing, fuel price fluctuations, and contract-specific variables.",
                   icon: FileText,
-                  color: "text-navy"
+                  color: "text-fg"
                 },
                 {
                   title: "Real-time Operations",
@@ -158,11 +158,11 @@ export default function Home() {
                   color: "text-danger"
                 }
               ].map((feature, i) => (
-                <div key={i} className="group relative overflow-hidden rounded-2xl border border-border bg-white p-8 transition-all hover:border-orange/30 hover:shadow-xl hover:shadow-orange/5">
-                  <div className={`mb-4 inline-flex rounded-xl bg-surface p-3 ${feature.color} ring-1 ring-inset ring-black/5`}>
+                <div key={i} className="group relative overflow-hidden rounded-2xl border border-border bg-card p-8 transition-all hover:border-orange/30 hover:shadow-xl hover:shadow-orange/5">
+                  <div className={`mb-4 inline-flex rounded-xl bg-surface p-3 ${feature.color} ring-1 ring-inset ring-line`}>
                     <feature.icon className="h-6 w-6" />
                   </div>
-                  <h3 className="mb-3 text-xl font-bold text-navy">{feature.title}</h3>
+                  <h3 className="mb-3 text-xl font-bold text-fg">{feature.title}</h3>
                   <p className="text-muted leading-relaxed">{feature.desc}</p>
                 </div>
               ))}
@@ -171,14 +171,14 @@ export default function Home() {
         </section>
 
         {/* User Roles Section */}
-        <section className="py-24 bg-white">
+        <section className="py-24 bg-card">
           <div className="mx-auto max-w-7xl px-6">
             <div className="grid gap-16 lg:grid-cols-2 lg:items-center">
               <div>
-                <h2 className="text-base font-semibold uppercase tracking-wider text-blue">
+                <h2 className="text-base font-semibold uppercase tracking-wider text-info-ink">
                   Ecosystem
                 </h2>
-                <p className="mt-2 text-3xl font-bold tracking-tight text-navy sm:text-4xl">
+                <p className="mt-2 text-3xl font-bold tracking-tight text-fg sm:text-4xl">
                   Built for every stakeholder.
                 </p>
                 <p className="mt-4 text-lg text-muted">
@@ -193,11 +193,11 @@ export default function Home() {
                     { role: "Employees", desc: "Unified Passenger App for all transport needs" },
                   ].map((item, i) => (
                     <div key={i} className="flex gap-4">
-                      <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue/10 text-blue">
+                      <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-info-soft text-info-ink">
                         <CheckCircle2 className="h-4 w-4" />
                       </div>
                       <div>
-                        <h4 className="font-semibold text-navy">{item.role}</h4>
+                        <h4 className="font-semibold text-fg">{item.role}</h4>
                         <p className="text-sm text-muted">{item.desc}</p>
                       </div>
                     </div>
@@ -205,10 +205,10 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="relative rounded-2xl bg-surface p-2 ring-1 ring-black/5 lg:order-last">
-                <div className="absolute -top-12 -right-12 h-64 w-64 rounded-full bg-purple/10 blur-3xl" />
-                <div className="absolute -bottom-12 -left-12 h-64 w-64 rounded-full bg-blue/10 blur-3xl" />
-                <div className="relative overflow-hidden rounded-xl border border-border bg-white shadow-2xl">
+              <div className="relative rounded-2xl bg-surface p-2 ring-1 ring-line lg:order-last">
+                <div className="absolute -top-12 -right-12 h-64 w-64 rounded-full bg-purple-soft blur-3xl" />
+                <div className="absolute -bottom-12 -left-12 h-64 w-64 rounded-full bg-info-soft blur-3xl" />
+                <div className="relative overflow-hidden rounded-xl border border-border bg-card shadow-2xl">
                   {/* Mock UI Representation */}
                   <div className="border-b border-border bg-surface/50 px-4 py-3 flex items-center gap-2">
                     <div className="flex gap-1.5">
@@ -216,7 +216,7 @@ export default function Home() {
                       <div className="h-3 w-3 rounded-full bg-amber-400" />
                       <div className="h-3 w-3 rounded-full bg-green-400" />
                     </div>
-                    <div className="ml-2 h-6 w-64 rounded bg-white shadow-sm border border-border/50" />
+                    <div className="ml-2 h-6 w-64 rounded bg-card shadow-sm border border-border/50" />
                   </div>
                   <div className="p-8 space-y-6">
                     <div className="flex gap-4">
@@ -237,19 +237,19 @@ export default function Home() {
         </section>
 
         {/* CTA Footer */}
-        <section className="bg-navy py-24 text-center">
+        <section className="bg-primary py-24 text-center">
           <div className="mx-auto max-w-4xl px-6">
             <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
               Ready to modernize your fleet?
             </h2>
-            <p className="mx-auto mt-4 max-w-2xl text-lg text-blue-100">
+            <p className="mx-auto mt-4 max-w-2xl text-lg text-white/80">
               Join the growing list of enterprises using Cort for smarter,
               faster, and more efficient corporate mobility.
             </p>
             <div className="mt-10">
               <Link
                 href="/login"
-                className="inline-flex items-center justify-center rounded-lg bg-white px-8 py-3 text-base font-bold text-navy transition-all hover:bg-white/90 active:scale-95"
+                className="inline-flex items-center justify-center rounded-lg bg-card px-8 py-3 text-base font-bold text-fg transition-all hover:bg-elevated active:scale-95"
               >
                 Get Started
                 <ArrowRight className="ml-2 h-4 w-4" />
@@ -259,16 +259,16 @@ export default function Home() {
         </section>
 
         {/* Simple Footer */}
-        <footer className="border-t border-border bg-white py-12">
+        <footer className="border-t border-border bg-card py-12">
           <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-6 sm:flex-row">
             <div className="flex items-center gap-2">
               <img src="/cort-with-at-your.svg" alt="Cort" className="h-8 w-auto grayscale opacity-50" />
               <span className="text-sm text-muted">© 2026 Cort Operations. All rights reserved.</span>
             </div>
             <div className="flex gap-6">
-              <span className="text-sm text-muted hover:text-navy cursor-pointer">Privacy Policy</span>
-              <span className="text-sm text-muted hover:text-navy cursor-pointer">Terms of Service</span>
-              <span className="text-sm text-muted hover:text-navy cursor-pointer">Support</span>
+              <span className="text-sm text-muted hover:text-fg cursor-pointer">Privacy Policy</span>
+              <span className="text-sm text-muted hover:text-fg cursor-pointer">Terms of Service</span>
+              <span className="text-sm text-muted hover:text-fg cursor-pointer">Support</span>
             </div>
           </div>
         </footer>

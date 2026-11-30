@@ -21,22 +21,26 @@ function CompanyAppWrapper({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
   return (
-    <ProtectedRoute
-      allowedRoles={[UserRole.COMPANY_ADMIN, UserRole.EMPLOYEE, UserRole.SUPER_ADMIN]}
-      redirectTo={getCompanyLoginPath(pathname)}
-    >
-      <Provider store={companyStore}>
-        <CompanyLocaleProvider>
-          <CompanyThemeProvider>
-            <CompanyAccessProvider>
-              <TooltipProvider delayDuration={300}>
-                <CompanyShell>{children}</CompanyShell>
-              </TooltipProvider>
-            </CompanyAccessProvider>
-          </CompanyThemeProvider>
-        </CompanyLocaleProvider>
-      </Provider>
-    </ProtectedRoute>
+    // .company-portal sits outside ProtectedRoute so its auth spinner and the blank frame before a
+    // redirect (e.g. on logout) keep the portal palette instead of the :root fallback colours.
+    <div className="company-portal">
+      <ProtectedRoute
+        allowedRoles={[UserRole.COMPANY_ADMIN, UserRole.EMPLOYEE, UserRole.SUPER_ADMIN]}
+        redirectTo={getCompanyLoginPath(pathname)}
+      >
+        <Provider store={companyStore}>
+          <CompanyLocaleProvider>
+            <CompanyThemeProvider>
+              <CompanyAccessProvider>
+                <TooltipProvider delayDuration={300}>
+                  <CompanyShell>{children}</CompanyShell>
+                </TooltipProvider>
+              </CompanyAccessProvider>
+            </CompanyThemeProvider>
+          </CompanyLocaleProvider>
+        </Provider>
+      </ProtectedRoute>
+    </div>
   );
 }
 

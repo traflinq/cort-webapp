@@ -11,10 +11,10 @@ function cx(...classes: Array<string | false | null | undefined>) {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-    PENDING: "bg-yellow-100 text-yellow-700",
-    ACCEPTED: "bg-green-100 text-green-700",
-    REJECTED: "bg-red-100 text-red-700",
-    EXPIRED: "bg-gray-100 text-gray-500",
+    PENDING: "bg-warning-soft text-warning-ink",
+    ACCEPTED: "bg-success-soft text-success-ink",
+    REJECTED: "bg-danger-soft text-danger-ink",
+    EXPIRED: "bg-subtle text-fg-muted",
 };
 
 export default function VendorRequestsPage() {
@@ -104,8 +104,8 @@ export default function VendorRequestsPage() {
         <div className="p-6 space-y-6">
             <div className="flex items-center justify-between flex-wrap gap-3">
                 <div>
-                    <h1 className="text-2xl font-bold text-[#0c225e]">Booking Requests</h1>
-                    <p className="text-sm text-gray-500 mt-1">
+                    <h1 className="text-2xl font-bold text-fg">Booking Requests</h1>
+                    <p className="text-sm text-fg-muted mt-1">
                         {selectedLink ? `For: ${selectedLink.companies?.name ?? `Link #${selectedLink.id}`}` : "Select a company from the sidebar"}
                     </p>
                 </div>
@@ -116,7 +116,7 @@ export default function VendorRequestsPage() {
                             onClick={() => setStatusFilter(s)}
                             className={cx(
                                 "px-3 py-1.5 rounded-full text-xs font-semibold transition-colors",
-                                statusFilter === s ? "bg-[#0c225e] text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                                statusFilter === s ? "bg-primary text-white" : "bg-subtle text-fg-secondary hover:bg-line"
                             )}
                         >
                             {s}
@@ -125,38 +125,38 @@ export default function VendorRequestsPage() {
                 </div>
             </div>
 
-            <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+            <div className="bg-card rounded-xl border border-line overflow-hidden">
                 <table className="w-full text-sm">
-                    <thead className="bg-gray-50 border-b border-gray-200">
+                    <thead className="bg-subtle border-b border-line">
                         <tr>
                             {["Booking Date", "Pickup", "Package", "Passenger", "Status", "Actions"].map((h) => (
-                                <th key={h} className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{h}</th>
+                                <th key={h} className="px-4 py-3 text-left text-xs font-medium text-fg-muted uppercase">{h}</th>
                             ))}
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100">
+                    <tbody className="divide-y divide-line">
                         {loading ? (
-                            <tr><td colSpan={6} className="px-4 py-8 text-center text-gray-400">Loading…</td></tr>
+                            <tr><td colSpan={6} className="px-4 py-8 text-center text-fg-muted">Loading…</td></tr>
                         ) : requests.length === 0 ? (
-                            <tr><td colSpan={6} className="px-4 py-8 text-center text-gray-400">No {statusFilter.toLowerCase()} requests</td></tr>
+                            <tr><td colSpan={6} className="px-4 py-8 text-center text-fg-muted">No {statusFilter.toLowerCase()} requests</td></tr>
                         ) : requests.map((req) => {
                             const booking = req.chauffeur_bookings;
                             return (
-                                <tr key={req.id} className="hover:bg-gray-50">
-                                    <td className="px-4 py-3 text-gray-600 whitespace-nowrap">
+                                <tr key={req.id} className="hover:bg-row-hover">
+                                    <td className="px-4 py-3 text-fg-secondary whitespace-nowrap">
                                         {booking?.scheduled_for ? new Date(booking.scheduled_for).toLocaleDateString() : "—"}
                                     </td>
-                                    <td className="px-4 py-3 text-gray-700 max-w-[180px] truncate">
+                                    <td className="px-4 py-3 text-fg-secondary max-w-[180px] truncate">
                                         {booking?.pickup_address ?? "—"}
                                     </td>
-                                    <td className="px-4 py-3 text-gray-600">
+                                    <td className="px-4 py-3 text-fg-secondary">
                                         {booking?.package_selected ?? "—"}
                                     </td>
-                                    <td className="px-4 py-3 text-gray-600">
+                                    <td className="px-4 py-3 text-fg-secondary">
                                         {booking?.users_chauffeur_bookings_passenger_idTousers?.full_name ?? "—"}
                                     </td>
                                     <td className="px-4 py-3">
-                                        <span className={cx("inline-flex px-2 py-0.5 rounded-full text-xs font-semibold", STATUS_COLORS[req.status] ?? "bg-gray-100 text-gray-500")}>
+                                        <span className={cx("inline-flex px-2 py-0.5 rounded-full text-xs font-semibold", STATUS_COLORS[req.status] ?? "bg-subtle text-fg-muted")}>
                                             {req.status}
                                         </span>
                                     </td>
@@ -165,13 +165,13 @@ export default function VendorRequestsPage() {
                                             <div className="flex gap-2">
                                                 <button
                                                     onClick={() => openAssign(req)}
-                                                    className="text-xs bg-[#f47f00] text-white px-3 py-1.5 rounded-lg font-medium hover:bg-[#d96e00]"
+                                                    className="text-xs bg-primary text-white px-3 py-1.5 rounded-lg font-medium hover:bg-primary-hover"
                                                 >
                                                     Assign & Accept
                                                 </button>
                                                 <button
                                                     onClick={() => handleReject(req)}
-                                                    className="text-xs border border-red-300 text-red-600 px-3 py-1.5 rounded-lg font-medium hover:bg-red-50"
+                                                    className="text-xs border border-danger-line text-danger-ink px-3 py-1.5 rounded-lg font-medium hover:bg-danger-soft"
                                                 >
                                                     Reject
                                                 </button>
@@ -187,18 +187,18 @@ export default function VendorRequestsPage() {
 
             {/* Assign Modal */}
             {assigningReq && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-                    <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay">
+                    <div className="bg-card rounded-xl shadow-xl w-full max-w-md p-6">
                         <div className="flex items-center justify-between mb-4">
-                            <h2 className="text-lg font-semibold text-gray-900">Assign & Accept Request</h2>
-                            <button onClick={() => setAssigningReq(null)} className="text-gray-400 hover:text-gray-600 text-xl">×</button>
+                            <h2 className="text-lg font-semibold text-fg">Assign & Accept Request</h2>
+                            <button onClick={() => setAssigningReq(null)} className="text-fg-muted hover:text-fg-secondary text-xl">×</button>
                         </div>
-                        <p className="text-xs text-gray-500 mb-4">
+                        <p className="text-xs text-fg-muted mb-4">
                             Booking #{assigningReq.booking_id} · {assigningReq.chauffeur_bookings?.pickup_address ?? ""}
                         </p>
                         <form onSubmit={handleAssign} className="space-y-4">
                             <div>
-                                <label className="block text-xs font-medium text-gray-700 mb-1">Select Vehicle *</label>
+                                <label className="block text-xs font-medium text-fg-secondary mb-1">Select Vehicle *</label>
                                 <select required value={assignForm.vehicle_id} onChange={(e) => setAssignForm((f) => ({ ...f, vehicle_id: Number(e.target.value) }))} className={inputCls}>
                                     <option value={0}>— Choose Vehicle —</option>
                                     {vehicles.map((v) => (
@@ -207,7 +207,7 @@ export default function VendorRequestsPage() {
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-xs font-medium text-gray-700 mb-1">Select Driver *</label>
+                                <label className="block text-xs font-medium text-fg-secondary mb-1">Select Driver *</label>
                                 <select required value={assignForm.driver_user_id} onChange={(e) => setAssignForm((f) => ({ ...f, driver_user_id: e.target.value }))} className={inputCls}>
                                     <option value="">— Choose Driver —</option>
                                     {drivers.map((d) => (
@@ -227,6 +227,6 @@ export default function VendorRequestsPage() {
     );
 }
 
-const inputCls = "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[#f47f00]";
-const saveBtnCls = "bg-[#f47f00] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#d96e00] disabled:opacity-50";
-const cancelBtnCls = "border border-gray-300 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-50";
+const inputCls = "w-full border border-line-strong rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring";
+const saveBtnCls = "bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-hover disabled:opacity-50";
+const cancelBtnCls = "border border-line-strong text-fg-secondary px-4 py-2 rounded-lg text-sm font-medium hover:bg-row-hover";

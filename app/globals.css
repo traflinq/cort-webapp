@@ -1,249 +1,13 @@
 @import "tailwindcss";
 
-:root {
-    /* ── Brand (never change between themes) ─────────────────────── */
-    --cort-navy: #0c225e;
-    --cort-navy-dark: #0a1844;
-    --cort-orange: #fe8503;
-    --cort-orange-hover: #f07a00;
-    --cort-navy-hover: #1a3a5c;
-
-    /* ── Semantic tokens — DARK MODE (default) ───────────────────── */
-    --bg-page: #080b14;
-    --bg-card: #0d1120;
-    --bg-card-hover: #111827;
-    --bg-subtle: rgba(255,255,255,0.04);
-    --bg-input: #0d1120;
-    --bg-input-focus: #080b14;
-    --bg-sidebar: #0d1120;
-    --bg-header: #080b14;
-
-    --border-default: rgba(255,255,255,0.07);
-    --border-strong: rgba(255,255,255,0.12);
-    --border-input: rgba(255,255,255,0.10);
-
-    --text-primary: #ffffff;
-    --text-secondary: rgba(255,255,255,0.65);
-    --text-muted: rgba(255,255,255,0.35);
-    --text-light: rgba(255,255,255,0.12);
-    --text-placeholder: rgba(255,255,255,0.25);
-
-    --shadow-card: 0 2px 12px rgba(0,0,0,0.3);
-    --shadow-card-hover: 0 8px 24px rgba(0,0,0,0.4);
-    --shadow-modal: 0 24px 48px rgba(0,0,0,0.6);
-
-    --nav-active-bg: rgba(254,133,3,0.10);
-    --nav-active-text: #fe8503;
-    --nav-inactive-text: rgba(255,255,255,0.40);
-    --nav-hover-bg: rgba(255,255,255,0.04);
-    --nav-group-label: rgba(255,255,255,0.25);
-    --nav-border: rgba(255,255,255,0.06);
-    --nav-footer-bg: rgba(255,255,255,0.02);
-
-    --row-hover: rgba(255,255,255,0.04);
-    --divider: rgba(255,255,255,0.07);
-
-    /* LEGACY aliases — kept for CSS-var references that still exist */
-    --surface-white: #0d1120;
-    --surface-subtle: rgba(255,255,255,0.025);
-    --surface-muted: rgba(255,255,255,0.04);
-    --surface-card: rgba(255,255,255,0.03);
-    --border-light: rgba(255,255,255,0.07);
-    --border-dark: rgba(255,255,255,0.12);
-    --background: #080b14;
-    --foreground: #ffffff;
-    --surface: #080b14;
-    --border: rgba(255,255,255,0.07);
-    --muted: rgba(255,255,255,0.35);
-    --text-main: #ffffff;
-    --glass-border: rgba(255,255,255,0.07);
-    --cort-navy-border: rgba(255,255,255,0.08);
-
-    /* BRAND ACCENTS */
-    --accent-success: #10b981;
-    --accent-warning: #f59e0b;
-    --accent-danger: #ef4444;
-    --accent-info: #3b82f6;
-
-    /* LEGACY */
-    --cort-purple: #670e4c;
-    --cort-blue: #09347d;
-    --cort-teal: #6db9ca;
-    --cort-red: #ef4444;
-    --cort-green: #10b981;
-
-    --premium-gold: #D4AF37;
-    --premium-dark: #050a14;
-    --premium-gradient: linear-gradient(135deg, #0f172a 0%, #000000 100%);
-
-    /* Shadows (legacy) */
-    --shadow-xs: 0 1px 2px rgba(0,0,0,0.2);
-    --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
-    --shadow-md: 0 4px 16px rgba(0,0,0,0.4);
-    --shadow-lg: 0 8px 24px rgba(0,0,0,0.5);
-    --shadow-xl: 0 12px 32px rgba(0,0,0,0.6);
-}
-
-/* ── Light Mode overrides ────────────────────────────────────────── */
-[data-theme="light"] {
-    --bg-page: #f4f6fb;
-    --bg-card: #ffffff;
-    --bg-card-hover: #f8faff;
-    --bg-subtle: rgba(0,0,0,0.03);
-    --bg-input: #ffffff;
-    --bg-input-focus: #f8faff;
-    --bg-sidebar: #ffffff;
-    --bg-header: #f4f6fb;
-
-    --border-default: rgba(0,0,0,0.07);
-    --border-strong: rgba(0,0,0,0.12);
-    --border-input: rgba(0,0,0,0.12);
-
-    --text-primary: #0f172a;
-    --text-secondary: rgba(15,23,42,0.65);
-    --text-muted: rgba(15,23,42,0.45);
-    --text-light: rgba(15,23,42,0.15);
-    --text-placeholder: rgba(15,23,42,0.30);
-
-    --shadow-card: 0 2px 12px rgba(0,0,0,0.06);
-    --shadow-card-hover: 0 8px 24px rgba(0,0,0,0.10);
-    --shadow-modal: 0 24px 48px rgba(0,0,0,0.15);
-
-    --nav-active-bg: rgba(254,133,3,0.08);
-    --nav-active-text: #fe8503;
-    --nav-inactive-text: rgba(15,23,42,0.45);
-    --nav-hover-bg: rgba(0,0,0,0.04);
-    --nav-group-label: rgba(15,23,42,0.30);
-    --nav-border: rgba(0,0,0,0.07);
-    --nav-footer-bg: rgba(0,0,0,0.02);
-
-    --row-hover: rgba(0,0,0,0.03);
-    --divider: rgba(0,0,0,0.07);
-
-    /* LEGACY aliases for light */
-    --surface-white: #ffffff;
-    --surface-subtle: rgba(0,0,0,0.025);
-    --surface-muted: rgba(0,0,0,0.04);
-    --surface-card: rgba(0,0,0,0.02);
-    --border-light: rgba(0,0,0,0.07);
-    --border-dark: rgba(0,0,0,0.12);
-    --background: #f4f6fb;
-    --foreground: #0f172a;
-    --surface: #f4f6fb;
-    --border: rgba(0,0,0,0.07);
-    --muted: rgba(15,23,42,0.45);
-    --text-main: #0f172a;
-    --glass-border: rgba(0,0,0,0.07);
-    --cort-navy-border: rgba(0,0,0,0.08);
-    --text-muted: rgba(15,23,42,0.45);
-}
-
-/* ── Admin design-system tokens (super-admin redesign) ─────────── */
-:root {
-    --ring: #fe8503;
-    --bg-elevated: #111827;
-    --bg-overlay: rgba(2, 6, 23, 0.65);
-    --text-on-brand: #ffffff;
-
-    /* Tones: ink (text), soft (tinted bg), line (tinted border) */
-    --tone-neutral-ink: rgba(255,255,255,0.72);
-    --tone-neutral-soft: rgba(255,255,255,0.06);
-    --tone-neutral-line: rgba(255,255,255,0.14);
-    --tone-brand-ink: #fdba74;
-    --tone-brand-soft: rgba(254,133,3,0.14);
-    --tone-brand-line: rgba(254,133,3,0.38);
-    --tone-success-ink: #6ee7b7;
-    --tone-success-soft: rgba(16,185,129,0.14);
-    --tone-success-line: rgba(16,185,129,0.35);
-    --tone-warning-ink: #fcd34d;
-    --tone-warning-soft: rgba(245,158,11,0.14);
-    --tone-warning-line: rgba(245,158,11,0.35);
-    --tone-danger-ink: #fca5a5;
-    --tone-danger-soft: rgba(239,68,68,0.14);
-    --tone-danger-line: rgba(239,68,68,0.35);
-    --tone-info-ink: #93c5fd;
-    --tone-info-soft: rgba(59,130,246,0.14);
-    --tone-info-line: rgba(59,130,246,0.35);
-    --tone-purple-ink: #d8b4fe;
-    --tone-purple-soft: rgba(168,85,247,0.14);
-    --tone-purple-line: rgba(168,85,247,0.35);
-    --tone-purple-solid: #a855f7;
-
-    /* Chart palette — validated (CVD-safe, dark band) with dataviz validator */
-    --chart-1: #d97316;
-    --chart-2: #3987e5;
-    --chart-3: #199e70;
-    --chart-4: #9085e9;
-    --chart-5: #d55181;
-    --chart-6: #c98500;
-    --chart-grid: rgba(255,255,255,0.07);
-    --chart-axis: rgba(255,255,255,0.40);
-}
-
-[data-theme="light"] {
-    --bg-elevated: #ffffff;
-    --bg-overlay: rgba(15, 23, 42, 0.45);
-
-    --tone-neutral-ink: rgba(15,23,42,0.70);
-    --tone-neutral-soft: rgba(15,23,42,0.05);
-    --tone-neutral-line: rgba(15,23,42,0.12);
-    --tone-brand-ink: #9a4a00;
-    --tone-brand-soft: rgba(254,133,3,0.12);
-    --tone-brand-line: rgba(254,133,3,0.35);
-    --tone-success-ink: #047857;
-    --tone-success-soft: #ecfdf5;
-    --tone-success-line: #a7f3d0;
-    --tone-warning-ink: #b45309;
-    --tone-warning-soft: #fffbeb;
-    --tone-warning-line: #fde68a;
-    --tone-danger-ink: #b91c1c;
-    --tone-danger-soft: #fef2f2;
-    --tone-danger-line: #fecaca;
-    --tone-info-ink: #1d4ed8;
-    --tone-info-soft: #eff6ff;
-    --tone-info-line: #bfdbfe;
-    --tone-purple-ink: #6d28d9;
-    --tone-purple-soft: #f5f3ff;
-    --tone-purple-line: #ddd6fe;
-    --tone-purple-solid: #7c3aed;
-
-    /* Chart palette — validated (CVD-safe, light band) */
-    --chart-1: #e5700a;
-    --chart-2: #2a78d6;
-    --chart-3: #1baf7a;
-    --chart-4: #6250d6;
-    --chart-5: #e87ba4;
-    --chart-6: #eda100;
-    --chart-grid: rgba(15,23,42,0.07);
-    --chart-axis: rgba(15,23,42,0.45);
-}
-
-/* Theme switch (Super Admin and company portals): the new theme is revealed as a growing circle
-   (clip-path animated from JS in app/lib/theme-transition.ts), so turn off the default cross-fade. */
-::view-transition-old(root),
-::view-transition-new(root) {
-    animation: none;
-    mix-blend-mode: normal;
-}
-
-/* While the theme switches (both portals, see app/lib/theme-transition.ts), colours change at once
-   everywhere: without this, elements with `transition-colors` (linked KPI tiles, buttons, rows)
-   fade on their own timeline and lag behind the rest of the page. */
-html.theme-switching *,
-html.theme-switching *::before,
-html.theme-switching *::after {
-    transition: none !important;
-}
-
-/* ── Company + Super Admin portal palette ─────────────────────────────────────
+/* ── App palette (every portal, auth page and public page) ────────────────────
    Neutral (zinc) surfaces with a coral-orange accent, after the HorizonHub reference.
-   Shared by the company portal and .admin-portal (Super Admin, its auth pages and the Cort vendor
-   portal). Applied on <html> while a portal is mounted (:has), so portalled dialogs pick it up too.
+   Dark is the default; app/admin/lib/theme-script.tsx sets data-theme on <html> before first paint.
    Contrast (WCAG): text ≥ 4.5:1 on its surface; chart series validated with the dataviz
    validator (CVD ΔE ≥ 13.8, all ≥ 3:1). White on the brand fill is 3.5:1 (light) / 3.2:1 (dark):
-   button labels are ≥ 14px medium. Keep app/company/analytics/cost/charts.tsx and
-   app/admin/ui/chart-theme.ts in sync. */
-html:not([data-theme="light"]):has(:is(.company-portal, .admin-portal)) {
+   button labels are ≥ 14px medium. Keep app/company/analytics/cost/charts.tsx,
+   app/admin/ui/chart-theme.ts and MAP_COLORS (app/admin/routes/RouteCommandBar.tsx) in sync. */
+:root {
     --cort-orange: #e8692e;
     --cort-orange-hover: #f07a43;
     /* Solid fill behind white text (primary buttons). The brand orange is only 3.2:1 with white. */
@@ -342,9 +106,15 @@ html:not([data-theme="light"]):has(:is(.company-portal, .admin-portal)) {
     --muted: rgba(237,237,237,0.55);
     --text-main: #ededed;
     --glass-border: rgba(255,255,255,0.08);
+    /* Legacy shadow scale */
+    --shadow-xs: 0 1px 2px rgba(0,0,0,0.2);
+    --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.4);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,0.5);
+    --shadow-xl: 0 12px 32px rgba(0,0,0,0.6);
 }
 
-html[data-theme="light"]:has(:is(.company-portal, .admin-portal)) {
+[data-theme="light"] {
     --cort-orange: #e2622a;
     --cort-orange-hover: #cc5520;
     /* Solid fill behind white text (primary buttons). The brand orange is only 3.5:1 with white. */
@@ -381,6 +151,11 @@ html[data-theme="light"]:has(:is(.company-portal, .admin-portal)) {
     --nav-active-bg: #ffffff;
     --nav-active-text: #b34a17;
     --nav-active-shadow: 0 1px 2px rgba(24,24,27,0.06), 0 0 0 1px rgba(24,24,27,0.06);
+    --nav-inactive-text: rgba(24,24,27,0.55);
+    --nav-hover-bg: rgba(24,24,27,0.04);
+    --nav-group-label: rgba(24,24,27,0.36);
+    --nav-border: rgba(24,24,27,0.08);
+    --nav-footer-bg: rgba(24,24,27,0.02);
     --row-hover: rgba(24,24,27,0.03);
     --divider: rgba(24,24,27,0.08);
 
@@ -437,6 +212,23 @@ html[data-theme="light"]:has(:is(.company-portal, .admin-portal)) {
     --muted: #63636b;
     --text-main: #18181b;
     --glass-border: rgba(24,24,27,0.09);
+}
+
+/* Theme switch (Super Admin and company portals): the new theme is revealed as a growing circle
+   (clip-path animated from JS in app/lib/theme-transition.ts), so turn off the default cross-fade. */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+/* While the theme switches (both portals, see app/lib/theme-transition.ts), colours change at once
+   everywhere: without this, elements with `transition-colors` (linked KPI tiles, buttons, rows)
+   fade on their own timeline and lag behind the rest of the page. */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+    transition: none !important;
 }
 
 /* Theme-aware tinted alert banners (readable in light + dark mode) */
@@ -565,17 +357,9 @@ html[data-theme="light"]:has(:is(.company-portal, .admin-portal)) {
     --color-muted: var(--muted);
 
     /* Brand tokens */
-    --color-navy: var(--cort-navy);
     --color-orange: var(--cort-orange);
-    --color-purple: var(--cort-purple);
-    --color-blue: var(--cort-blue);
-    --color-teal: var(--cort-teal);
     --color-danger: var(--cort-red);
     --color-success: var(--cort-green);
-
-    /* Premium tokens */
-    --color-premium-gold: var(--premium-gold);
-    --color-premium-dark: var(--premium-dark);
 
     /* New Premium Tokens */
     --color-surface-subtle: var(--surface-subtle);

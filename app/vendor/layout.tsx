@@ -7,6 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "../lib/contexts/auth-context";
 import { UserRole, VendorLink } from "../lib/types/auth-types";
 import { Spinner } from "@/app/admin/ui/Spinner";
+import { setThemeAnimated, useTheme } from "@/app/lib/theme-store";
 import {
     LayoutDashboard,
     Inbox,
@@ -18,6 +19,8 @@ import {
     X,
     ChevronDown,
     ClipboardList,
+    Moon,
+    Sun,
 } from "@/app/components/icons";
 
 function cx(...classes: Array<string | false | null | undefined>) {
@@ -49,6 +52,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [selectedLink, setSelectedLinkState] = useState<VendorLink | null>(null);
     const [showCompanySwitcher, setShowCompanySwitcher] = useState(false);
+    const theme = useTheme();
 
     // Guard: only COMPANY_VENDOR
     useEffect(() => {
@@ -78,13 +82,13 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
     const isLogin = pathname === "/vendor/login";
 
     if (loading) {
-        return <div className="flex items-center justify-center min-h-screen"><Spinner size="lg" /></div>;
+        return <div className="flex items-center justify-center min-h-screen bg-page"><Spinner size="lg" /></div>;
     }
 
     if (isLogin) return <>{children}</>;
 
     if (!user || user.role !== UserRole.COMPANY_VENDOR) {
-        return <div className="flex items-center justify-center min-h-screen"><Spinner size="lg" /></div>;
+        return <div className="flex items-center justify-center min-h-screen bg-page"><Spinner size="lg" /></div>;
     }
 
     const links = user.vendor_links ?? [];
@@ -104,36 +108,39 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
         return pathname.startsWith(href);
     };
 
+    const logoSrc = theme === "light" ? "/traflinq_light_no_tagline-Photoroom.png" : "/traflinq_dark_no_tagline-Photoroom.png";
+
     const SidebarContent = () => (
-        <div className="flex flex-col h-full bg-gradient-to-b from-[#0c225e] to-[#081845]">
+        <div className="flex flex-col h-full bg-[var(--bg-sidebar)] border-r border-line">
             {/* Logo */}
-            <div className="px-6 py-10 flex items-center">
-                <img src="/traflinq_dark_no_tagline-Photoroom.png" alt="Traflinq" className="h-15 w-auto" />
+            <div className="px-6 py-8 flex items-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={logoSrc} alt="Traflinq" className="h-10 w-auto" />
             </div>
 
             {/* Company Switcher */}
             {activeLinks.length > 0 && (
-                <div className="px-4 mb-8 relative">
+                <div className="px-4 mb-6 relative">
                     <button
                         onClick={() => setShowCompanySwitcher(!showCompanySwitcher)}
-                        className="w-full flex items-center justify-between bg-white/5 rounded-2xl px-4 py-4 text-left hover:bg-white/10 transition-all border border-white/5 shadow-inner"
+                        className="w-full flex items-center justify-between bg-subtle rounded-xl px-4 py-3.5 text-left hover:bg-row-hover transition-colors border border-line"
                     >
                         <div className="flex-1 min-w-0">
-                            <p className="text-[10px] text-white/40 uppercase tracking-widest font-black mb-1">Current Partner</p>
-                            <p className="text-sm font-black text-white truncate pr-2">
+                            <p className="text-[10px] text-fg-muted uppercase tracking-widest font-semibold mb-1">Current Partner</p>
+                            <p className="text-sm font-semibold text-fg truncate pr-2">
                                 {selectedLink?.companies?.name ?? `Link #${selectedLink?.id}`}
                             </p>
                             <div className="flex gap-1.5 mt-1.5">
-                                {selectedLink?.serves_chauffeur && <span className="text-[9px] font-black bg-[#f47f00]/20 text-[#f47f00] px-2 py-0.5 rounded-md uppercase">Chauffeur</span>}
-                                {selectedLink?.serves_shuttle && <span className="text-[9px] font-black bg-blue-500/20 text-blue-300 px-2 py-0.5 rounded-md uppercase">Shuttle</span>}
+                                {selectedLink?.serves_chauffeur && <span className="text-[9px] font-semibold bg-brand-soft text-brand-ink px-2 py-0.5 rounded-md uppercase">Chauffeur</span>}
+                                {selectedLink?.serves_shuttle && <span className="text-[9px] font-semibold bg-info-soft text-info-ink px-2 py-0.5 rounded-md uppercase">Shuttle</span>}
                             </div>
                         </div>
-                        <ChevronDown className={cx("w-4 h-4 text-white/40 transition-transform duration-300", showCompanySwitcher && "rotate-180")} />
+                        <ChevronDown className={cx("w-4 h-4 text-fg-muted transition-transform duration-300", showCompanySwitcher && "rotate-180")} />
                     </button>
                     {showCompanySwitcher && (
-                        <div className="absolute left-4 right-4 top-full mt-2 bg-white rounded-2xl shadow-2xl z-50 py-2 border border-gray-100 overflow-hidden ring-4 ring-black/5 animate-in fade-in slide-in-from-top-1 duration-200">
-                            <div className="px-4 py-2 border-b border-gray-50 mb-1">
-                                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Select Partner</p>
+                        <div className="absolute left-4 right-4 top-full mt-2 bg-elevated rounded-xl shadow-[var(--shadow-modal)] z-50 py-2 border border-line overflow-hidden animate-in fade-in slide-in-from-top-1 duration-200">
+                            <div className="px-4 py-2 border-b border-line mb-1">
+                                <p className="text-[10px] font-semibold text-fg-muted uppercase tracking-widest">Select Partner</p>
                             </div>
                             <div className="max-h-[300px] overflow-y-auto">
                                 {activeLinks.map((link) => (
@@ -141,14 +148,14 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
                                         key={link.id}
                                         onClick={() => setSelectedLink(link)}
                                         className={cx(
-                                            "w-full text-left px-4 py-3 text-sm transition-all flex flex-col gap-0.5",
-                                            selectedLink?.id === link.id 
-                                                ? "bg-orange-50/50 text-[#f47f00] font-black border-l-4 border-[#f47f00]" 
-                                                : "text-gray-600 hover:bg-gray-50 border-l-4 border-transparent"
+                                            "w-full text-left px-4 py-3 text-sm transition-colors flex flex-col gap-0.5",
+                                            selectedLink?.id === link.id
+                                                ? "bg-brand-soft text-brand-ink font-semibold border-l-4 border-brand"
+                                                : "text-fg-secondary hover:bg-row-hover border-l-4 border-transparent"
                                         )}
                                     >
-                                        <p className="font-bold">{link.companies?.name ?? `Link #${link.id}`}</p>
-                                        <p className="text-[10px] text-gray-400 font-medium">
+                                        <p className="font-semibold">{link.companies?.name ?? `Link #${link.id}`}</p>
+                                        <p className="text-[10px] text-fg-muted font-medium">
                                             {[link.serves_chauffeur && "Chauffeur", link.serves_shuttle && "Shuttle"].filter(Boolean).join(" · ")}
                                         </p>
                                     </button>
@@ -160,8 +167,8 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
             )}
 
             {/* Nav */}
-            <nav className="flex-1 px-4 space-y-1.5 overflow-y-auto py-2">
-                <p className="text-[10px] text-white/30 font-black uppercase tracking-[0.2em] px-4 mb-4">Main Menu</p>
+            <nav className="flex-1 px-4 space-y-1 overflow-y-auto py-2">
+                <p className="text-[10px] text-[var(--nav-group-label)] font-semibold uppercase tracking-[0.2em] px-3 mb-3">Main Menu</p>
                 {navItems.map((item) => {
                     const Icon = item.icon;
                     const active = isActive(item.href, item.exact);
@@ -170,50 +177,60 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
                             key={item.href}
                             href={item.href}
                             onClick={() => setIsMobileMenuOpen(false)}
+                            aria-current={active ? "page" : undefined}
                             className={cx(
-                                "flex items-center gap-3 px-4 py-3.5 rounded-2xl text-sm font-bold transition-all relative group",
+                                "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",
                                 active
-                                    ? "bg-[#f47f00] text-white shadow-xl shadow-[#f47f00]/20"
-                                    : "text-white/60 hover:bg-white/5 hover:text-white"
+                                    ? "bg-nav-active text-nav-active-fg shadow-[var(--nav-active-shadow)]"
+                                    : "text-[var(--nav-inactive-text)] hover:bg-[var(--nav-hover-bg)] hover:text-fg"
                             )}
                         >
-                            <Icon className={cx("w-5 h-5 shrink-0 transition-transform group-hover:scale-110", active ? "text-white" : "text-white/40 group-hover:text-white")} />
+                            <Icon className="w-5 h-5 shrink-0" />
                             {item.label}
-                            {active && (
-                                <div className="absolute right-3 w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]" />
-                            )}
                         </Link>
                     );
                 })}
             </nav>
 
-            {/* User / Logout */}
-            <div className="px-4 py-8 border-t border-white/5 bg-black/10">
-                <div className="bg-white/5 rounded-2xl p-4 mb-4">
+            {/* User / Theme / Logout */}
+            <div className="px-4 py-6 border-t border-[var(--nav-border)] bg-[var(--nav-footer-bg)]">
+                <div className="bg-subtle rounded-xl p-3 mb-3">
                     <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[#f47f00] to-[#ff9b33] flex items-center justify-center text-white text-sm font-black shadow-lg">
+                        <div className="h-10 w-10 rounded-lg bg-primary flex items-center justify-center text-primary-foreground text-sm font-semibold">
                             {user.full_name?.[0]?.toUpperCase() ?? "V"}
                         </div>
                         <div className="flex-1 min-w-0">
-                            <p className="text-sm font-black text-white truncate">{user.full_name}</p>
-                            <p className="text-[10px] font-bold text-white/40 truncate tracking-tight">{user.email}</p>
+                            <p className="text-sm font-semibold text-fg truncate">{user.full_name}</p>
+                            <p className="text-[11px] text-fg-muted truncate">{user.email}</p>
                         </div>
                     </div>
                 </div>
-                <button
-                    onClick={logout}
-                    className="w-full flex items-center justify-center gap-2 text-xs font-black text-white/50 hover:text-red-400 px-4 py-3 rounded-xl hover:bg-red-500/10 transition-all border border-transparent hover:border-red-500/20"
-                >
-                    <LogOut className="w-4 h-4" />
-                    SIGN OUT
-                </button>
+                <div className="flex gap-2">
+                    <button
+                        onClick={(e) => {
+                            const r = e.currentTarget.getBoundingClientRect();
+                            setThemeAnimated(theme === "dark" ? "light" : "dark", { x: r.left + r.width / 2, y: r.top + r.height / 2 });
+                        }}
+                        aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+                        className="flex items-center justify-center px-3 py-2.5 rounded-lg text-fg-muted hover:text-fg hover:bg-[var(--nav-hover-bg)] transition-colors border border-line"
+                    >
+                        {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                    </button>
+                    <button
+                        onClick={logout}
+                        className="flex-1 flex items-center justify-center gap-2 text-xs font-semibold text-fg-muted hover:text-danger-ink px-4 py-2.5 rounded-lg hover:bg-danger-soft transition-colors border border-line hover:border-danger-line"
+                    >
+                        <LogOut className="w-4 h-4" />
+                        Sign out
+                    </button>
+                </div>
             </div>
         </div>
     );
 
     return (
         <VendorContext.Provider value={{ selectedLink, setSelectedLink }}>
-            <div className="flex h-screen bg-gray-50">
+            <div className="flex h-screen bg-page text-fg">
                 {/* Desktop Sidebar */}
                 <aside className="hidden lg:flex w-64 shrink-0 flex-col">
                     <SidebarContent />
@@ -222,7 +239,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
                 {/* Mobile Sidebar */}
                 {isMobileMenuOpen && (
                     <div className="fixed inset-0 z-50 lg:hidden">
-                        <div className="absolute inset-0 bg-black/50" onClick={() => setIsMobileMenuOpen(false)} />
+                        <div className="absolute inset-0 bg-overlay" onClick={() => setIsMobileMenuOpen(false)} />
                         <aside className="absolute left-0 top-0 bottom-0 w-64 flex flex-col">
                             <SidebarContent />
                         </aside>
@@ -232,11 +249,11 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
                 {/* Main Content */}
                 <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
                     {/* Mobile Header */}
-                    <header className="lg:hidden flex items-center justify-between bg-white border-b border-gray-200 px-4 py-3">
-                        <button onClick={() => setIsMobileMenuOpen(true)} className="p-2 rounded-lg hover:bg-gray-100">
-                            <Menu className="w-5 h-5 text-gray-600" />
+                    <header className="lg:hidden flex items-center justify-between bg-card border-b border-line px-4 py-3">
+                        <button onClick={() => setIsMobileMenuOpen(true)} className="p-2 rounded-lg hover:bg-subtle" aria-label="Open menu">
+                            <Menu className="w-5 h-5 text-fg-secondary" />
                         </button>
-                        <span className="text-sm font-semibold text-[#0c225e]">Vendor Portal</span>
+                        <span className="text-sm font-semibold text-fg">Vendor Portal</span>
                         <div className="w-9" />
                     </header>
 
@@ -245,7 +262,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
                     </main>
                 </div>
             </div>
-            <Toaster position="top-right" richColors />
+            <Toaster position="top-right" richColors theme={theme} />
         </VendorContext.Provider>
     );
 }

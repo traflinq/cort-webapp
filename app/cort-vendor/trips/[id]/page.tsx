@@ -71,7 +71,7 @@ export default function CortVendorTripDetailPage() {
         id: `stop-${s.id}`,
         position: [s.lat!, s.lng!] as [number, number],
         label: `${i + 1}. ${s.name}`,
-        color: s.stop_type === "OFFICE" ? "#f47f00" : visited.has(s.id) ? "#16a34a" : "#6366f1",
+        color: s.stop_type === "OFFICE" ? "#e2622a" : visited.has(s.id) ? "#16a34a" : "#6366f1",
       }));
     const coord = driverCoord ?? (live ? trip.last_location : null);
     if (coord?.lat && coord?.lng) {
@@ -99,7 +99,7 @@ export default function CortVendorTripDetailPage() {
     if (planned?.points.length) {
       lines.push({ positions: planned.points.map((p) => [p.lat, p.lng] as [number, number]), color: "#6366f1", weight: 4, opacity: 0.5, dashArray: "8 8" });
     }
-    if (actualPath.length > 1) lines.push({ positions: actualPath, color: "#f47f00", weight: 4, opacity: 0.9 });
+    if (actualPath.length > 1) lines.push({ positions: actualPath, color: "#e2622a", weight: 4, opacity: 0.9 });
     return lines;
   }, [planned, actualPath]);
 
@@ -195,7 +195,7 @@ export default function CortVendorTripDetailPage() {
             description={
               <span className="inline-flex flex-wrap items-center gap-3">
                 <Legend color="#6366f1" dashed label="Planned route" />
-                <Legend color="#f47f00" label="Driven path" />
+                <Legend color="#e2622a" label="Driven path" />
                 <Legend color="#16a34a" dot label="Stop reached" />
               </span>
             }

@@ -337,7 +337,7 @@ export function PlanBoard({
                 <RouteColumn
                     key={route.id}
                     route={route}
-                    color={routeColor.get(route.id) ?? 'var(--cort-navy)'}
+                    color={routeColor.get(route.id) ?? 'var(--chart-1)'}
                     entries={getDisplayEntries(route.id)}
                     pendingUserIds={pendingUserIds}
                     ghostOut={filteredGhostOutByRoute.get(route.id) ?? []}

@@ -1,3 +1,5 @@
+> **Superseded.** The navy `#0c225e` / orange `#f47f00` palette below is retired. Use the design tokens in `app/globals.css` (`text-fg`, `bg-card`, `bg-primary`, `border-line`, tone tokens…) as listed in `app/admin/ADMIN.md`. Kept for history only.
+
 # Premium Dashboard - Color Implementation Guide
 
 

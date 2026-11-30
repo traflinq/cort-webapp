@@ -99,39 +99,39 @@ export default function VendorDriversPage() {
         <div className="p-6 space-y-6">
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-2xl font-bold text-[#0c225e]">Fleet — Drivers</h1>
-                    <p className="text-sm text-gray-500 mt-1">Manage your vendor fleet drivers</p>
+                    <h1 className="text-2xl font-bold text-fg">Fleet — Drivers</h1>
+                    <p className="text-sm text-fg-muted mt-1">Manage your vendor fleet drivers</p>
                 </div>
                 <button onClick={() => setShowAdd(true)} className={saveBtnCls}>+ Add Driver</button>
             </div>
 
-            <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+            <div className="bg-card rounded-xl border border-line overflow-hidden">
                 <table className="w-full text-sm">
-                    <thead className="bg-gray-50 border-b border-gray-200">
+                    <thead className="bg-subtle border-b border-line">
                         <tr>
                             {["Name", "Email", "Phone", "Type", "Status", "Actions"].map((h) => (
-                                <th key={h} className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{h}</th>
+                                <th key={h} className="px-4 py-3 text-left text-xs font-medium text-fg-muted uppercase">{h}</th>
                             ))}
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100">
+                    <tbody className="divide-y divide-line">
                         {loading ? (
-                            <tr key="loading"><td colSpan={6} className="px-4 py-8 text-center text-gray-400">Loading…</td></tr>
+                            <tr key="loading"><td colSpan={6} className="px-4 py-8 text-center text-fg-muted">Loading…</td></tr>
                         ) : drivers.length === 0 ? (
-                            <tr key="empty"><td colSpan={6} className="px-4 py-8 text-center text-gray-400">No drivers in your fleet yet</td></tr>
+                            <tr key="empty"><td colSpan={6} className="px-4 py-8 text-center text-fg-muted">No drivers in your fleet yet</td></tr>
                         ) : drivers.map((d) => (
-                            <tr key={d.user_id} className="hover:bg-gray-50">
-                                <td className="px-4 py-3 font-medium text-gray-900">{d.users.full_name}</td>
-                                <td className="px-4 py-3 text-gray-600">{d.users.email}</td>
-                                <td className="px-4 py-3 text-gray-600">{d.users.phone ?? "—"}</td>
-                                <td className="px-4 py-3 text-gray-600">{d.driver_type ?? "—"}</td>
+                            <tr key={d.user_id} className="hover:bg-row-hover">
+                                <td className="px-4 py-3 font-medium text-fg">{d.users.full_name}</td>
+                                <td className="px-4 py-3 text-fg-secondary">{d.users.email}</td>
+                                <td className="px-4 py-3 text-fg-secondary">{d.users.phone ?? "—"}</td>
+                                <td className="px-4 py-3 text-fg-secondary">{d.driver_type ?? "—"}</td>
                                 <td className="px-4 py-3">
-                                    <span className={cx("inline-flex px-2 py-0.5 rounded-full text-xs font-medium", d.users.status === "ACTIVE" ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500")}>
+                                    <span className={cx("inline-flex px-2 py-0.5 rounded-full text-xs font-medium", d.users.status === "ACTIVE" ? "bg-success-soft text-success-ink" : "bg-subtle text-fg-muted")}>
                                         {d.users.status ?? "—"}
                                     </span>
                                 </td>
                                 <td className="px-4 py-3">
-                                    <button onClick={() => handleRemove(d.user_id)} className="text-xs text-red-500 hover:underline">Remove</button>
+                                    <button onClick={() => handleRemove(d.user_id)} className="text-xs text-danger-ink hover:underline">Remove</button>
                                 </td>
                             </tr>
                         ))}
@@ -141,11 +141,11 @@ export default function VendorDriversPage() {
 
             {/* Add Driver Modal */}
             {showAdd && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-                    <div className="bg-white rounded-xl shadow-xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay">
+                    <div className="bg-card rounded-xl shadow-xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto">
                         <div className="flex items-center justify-between mb-4">
-                            <h2 className="text-lg font-semibold text-gray-900">Add Driver</h2>
-                            <button onClick={() => setShowAdd(false)} className="text-gray-400 hover:text-gray-600 text-xl">×</button>
+                            <h2 className="text-lg font-semibold text-fg">Add Driver</h2>
+                            <button onClick={() => setShowAdd(false)} className="text-fg-muted hover:text-fg-secondary text-xl">×</button>
                         </div>
                         <form onSubmit={handleAdd} className="space-y-4">
                             <div className="grid grid-cols-2 gap-3">
@@ -180,12 +180,12 @@ export default function VendorDriversPage() {
 function Field({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
     return (
         <div className={className}>
-            <label className="block text-xs font-medium text-gray-700 mb-1">{label}</label>
+            <label className="block text-xs font-medium text-fg-secondary mb-1">{label}</label>
             {children}
         </div>
     );
 }
 
-const inputCls = "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[#f47f00]";
-const saveBtnCls = "bg-[#f47f00] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#d96e00] disabled:opacity-50";
-const cancelBtnCls = "border border-gray-300 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-50";
+const inputCls = "w-full border border-line-strong rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring";
+const saveBtnCls = "bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-hover disabled:opacity-50";
+const cancelBtnCls = "border border-line-strong text-fg-secondary px-4 py-2 rounded-lg text-sm font-medium hover:bg-row-hover";

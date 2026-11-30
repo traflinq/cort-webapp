@@ -67,7 +67,7 @@ function EndedCard({ kind }: { kind: EndedKind }) {
             <div className={`w-14 h-14 rounded-full flex items-center justify-center ${iconClass}`}>
                 <Icon className="w-7 h-7" />
             </div>
-            <p className="text-base font-bold text-navy">{title}</p>
+            <p className="text-base font-bold text-fg">{title}</p>
             <p className="text-sm text-muted max-w-xs">{subtitle}</p>
         </div>
     );
@@ -189,9 +189,9 @@ export default function RideShareShortPage() {
     const isEnded = isValid && (endedKind !== null || snapshotFailed || (hasTimedOut && !driverCoord));
 
     return (
-        <div className="min-h-screen bg-white">
+        <div className="min-h-screen bg-page text-fg">
             <div className="max-w-5xl mx-auto px-4 py-6">
-                <h1 className="text-lg font-semibold text-navy">Live Ride Tracking</h1>
+                <h1 className="text-lg font-semibold text-fg">Live Ride Tracking</h1>
                 <p className="text-sm text-muted mt-1">
                     {!isValid
                         ? 'Invalid tracking link.'
@@ -208,7 +208,7 @@ export default function RideShareShortPage() {
                 {tripType === 'chauffeur' && (chauffeurStatus || snapshot?.status) && !isEnded && (
                     <p className="text-xs text-muted mt-2">
                         Current status:{' '}
-                        <span className="font-semibold text-navy">
+                        <span className="font-semibold text-fg">
                             {chauffeurStatus ?? snapshot?.status}
                         </span>
                     </p>

@@ -77,7 +77,7 @@ export default function CortVendorRouteDetailPage() {
             id: `stop-${s.id}`,
             position: [s.lat!, s.lng!] as [number, number],
             label: `${i + 1}. ${s.name}${eta ? ` · ${formatTime(eta)}` : ""}`,
-            color: s.stop_type === "OFFICE" ? "#f47f00" : "#6366f1",
+            color: s.stop_type === "OFFICE" ? "#e2622a" : "#6366f1",
           };
         }),
     [stops, direction],

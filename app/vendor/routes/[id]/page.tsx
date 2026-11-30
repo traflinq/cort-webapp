@@ -288,7 +288,7 @@ export default function VendorRouteDetailPage({
 
     const mapPolylines: MapPolyline[] =
         savedPolyline.length >= 2
-            ? [{ positions: savedPolyline, color: "#0C225E" }]
+            ? [{ positions: savedPolyline, color: "#52525b" }]
             : (() => {
                   const stops = (route?.route_stops ?? []).filter(
                       (s) => s.lat != null && s.lng != null,
@@ -301,10 +301,10 @@ export default function VendorRouteDetailPage({
     // ─── Render ───────────────────────────────────────────────────────────────
 
     if (loading) {
-        return <div className="p-8 text-center text-gray-500">Loading route details…</div>;
+        return <div className="p-8 text-center text-fg-muted">Loading route details…</div>;
     }
     if (!route) {
-        return <div className="p-8 text-center text-gray-500">Route not found.</div>;
+        return <div className="p-8 text-center text-fg-muted">Route not found.</div>;
     }
 
     return (
@@ -313,7 +313,7 @@ export default function VendorRouteDetailPage({
             <div className="flex items-center gap-4">
                 <button
                     onClick={() => router.back()}
-                    className="flex items-center text-sm text-gray-600 hover:text-[#0c225e] transition-colors"
+                    className="flex items-center text-sm text-fg-secondary hover:text-fg transition-colors"
                 >
                     <ChevronLeft className="w-4 h-4 mr-1" /> Back
                 </button>
@@ -322,20 +322,20 @@ export default function VendorRouteDetailPage({
                         <input
                             value={editForm.name}
                             onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                            className="border border-gray-300 rounded-lg px-3 py-1.5 text-xl font-bold max-w-md focus:outline-none focus:ring-1 focus:ring-[#f47f00]"
+                            className="border border-line-strong rounded-lg px-3 py-1.5 text-xl font-bold max-w-md focus:outline-none focus:ring-1 focus:ring-ring"
                         />
                     ) : (
-                        <h1 className="text-2xl font-bold text-[#0c225e] flex items-center gap-2">
+                        <h1 className="text-2xl font-bold text-fg flex items-center gap-2">
                             {route.name}
                             <button
                                 onClick={() => setIsEditing(true)}
-                                className="text-gray-400 hover:text-[#f47f00]"
+                                className="text-fg-muted hover:text-brand"
                             >
                                 <Edit className="w-4 h-4" />
                             </button>
                         </h1>
                     )}
-                    <div className="text-gray-500 text-sm mt-1">
+                    <div className="text-fg-muted text-sm mt-1">
                         Route ID: {route.id} · {route.route_stops?.length ?? 0} stops
                     </div>
                 </div>
@@ -354,14 +354,14 @@ export default function VendorRouteDetailPage({
             {/* Overview tab content */}
             <div className="space-y-4">
                 {/* Route meta */}
-                <div className="bg-white rounded-xl border border-gray-200 p-4">
+                <div className="bg-card rounded-xl border border-line p-4">
                     <h3 className="font-semibold mb-3 flex items-center gap-2">
-                        <Info className="w-4 h-4 text-gray-400" />
+                        <Info className="w-4 h-4 text-fg-muted" />
                         Route Details
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
                         <div>
-                            <span className="text-gray-500">Company:</span>{" "}
+                            <span className="text-fg-muted">Company:</span>{" "}
                             <span className="font-medium">
                                 {route.companies?.name ?? "N/A"}
                             </span>
@@ -369,7 +369,7 @@ export default function VendorRouteDetailPage({
                         {!isEditing ? (
                             <>
                                 <div>
-                                    <span className="text-gray-500">Vehicle:</span>{" "}
+                                    <span className="text-fg-muted">Vehicle:</span>{" "}
                                     <span className="font-medium">
                                         {route.vehicles?.model && route.vehicles?.plate_number
                                             ? `${route.vehicles.model} (${route.vehicles.plate_number})`
@@ -377,7 +377,7 @@ export default function VendorRouteDetailPage({
                                     </span>
                                 </div>
                                 <div>
-                                    <span className="text-gray-500">Driver:</span>{" "}
+                                    <span className="text-fg-muted">Driver:</span>{" "}
                                     <span className="font-medium">
                                         {route.users?.full_name ?? "Unassigned"}
                                     </span>
@@ -386,7 +386,7 @@ export default function VendorRouteDetailPage({
                         ) : (
                             <>
                                 <div className="flex flex-col gap-1">
-                                    <span className="text-gray-500 text-xs">Assigned Vehicle</span>
+                                    <span className="text-fg-muted text-xs">Assigned Vehicle</span>
                                     <select
                                         className={selectCls}
                                         value={editForm.assigned_vehicle_id}
@@ -404,7 +404,7 @@ export default function VendorRouteDetailPage({
                                     </select>
                                 </div>
                                 <div className="flex flex-col gap-1">
-                                    <span className="text-gray-500 text-xs">Assigned Driver</span>
+                                    <span className="text-fg-muted text-xs">Assigned Driver</span>
                                     <select
                                         className={selectCls}
                                         value={editForm.assigned_driver_id}
@@ -429,7 +429,7 @@ export default function VendorRouteDetailPage({
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     {/* Map */}
                     <div
-                        className="bg-white rounded-xl border border-gray-200 overflow-hidden col-span-2"
+                        className="bg-card rounded-xl border border-line overflow-hidden col-span-2"
                         style={{ height: "520px" }}
                     >
                         <Map
@@ -443,7 +443,7 @@ export default function VendorRouteDetailPage({
 
                     {/* Stops Sidebar */}
                     <div
-                        className="bg-white rounded-xl border border-gray-200 p-4 flex flex-col"
+                        className="bg-card rounded-xl border border-line p-4 flex flex-col"
                         style={{ maxHeight: "520px" }}
                     >
                         <div className="flex justify-between items-center mb-3 shrink-0">
@@ -460,13 +460,13 @@ export default function VendorRouteDetailPage({
 
                         {/* Stop form */}
                         {(isAddingStop || editingStopId !== null) && (
-                            <div className="bg-gray-50 rounded-lg border border-blue-100 p-3 mb-3 shrink-0 space-y-3">
+                            <div className="bg-subtle rounded-lg border border-info-line p-3 mb-3 shrink-0 space-y-3">
                                 <div className="flex justify-between items-center">
-                                    <h4 className="font-medium text-sm text-blue-800">
+                                    <h4 className="font-medium text-sm text-info-ink">
                                         {isAddingStop ? "New Stop" : "Edit Stop"}
                                     </h4>
                                     <button onClick={resetStopForm}>
-                                        <X className="w-4 h-4 text-gray-400" />
+                                        <X className="w-4 h-4 text-fg-muted" />
                                     </button>
                                 </div>
 
@@ -550,10 +550,10 @@ export default function VendorRouteDetailPage({
                                 </div>
 
                                 {stopForm.lat && stopForm.lng && (
-                                    <p className="text-[10px] text-gray-400">
+                                    <p className="text-[10px] text-fg-muted">
                                         📍 {parseFloat(stopForm.lat).toFixed(5)},{" "}
                                         {parseFloat(stopForm.lng).toFixed(5)}
-                                        <span className="ml-2 text-gray-300">·</span>
+                                        <span className="ml-2 text-fg-placeholder">·</span>
                                         <span className="ml-2">or click map to adjust</span>
                                     </p>
                                 )}
@@ -569,18 +569,18 @@ export default function VendorRouteDetailPage({
                             {(route.route_stops ?? []).map((stop) => (
                                 <div
                                     key={stop.id}
-                                    className="relative pl-6 border-l-2 border-gray-200 pb-3 last:pb-0 group"
+                                    className="relative pl-6 border-l-2 border-line pb-3 last:pb-0 group"
                                 >
-                                    <div className="absolute -left-2.25 top-0 w-4 h-4 rounded-full bg-[#6366f1] border-2 border-white flex items-center justify-center text-[8px] text-white font-bold">
+                                    <div className="absolute -left-2.25 top-0 w-4 h-4 rounded-full bg-[#6366f1] border-2 border-card flex items-center justify-center text-[8px] text-white font-bold">
                                         {stop.sequence_order}
                                     </div>
                                     <div className="flex justify-between items-start">
                                         <div
-                                            className="cursor-pointer hover:text-[#f47f00]"
+                                            className="cursor-pointer hover:text-brand"
                                             onClick={() => handleStopEditClick(stop)}
                                         >
                                             <div className="text-sm font-medium">{stop.name}</div>
-                                            <div className="text-xs text-gray-400">
+                                            <div className="text-xs text-fg-muted">
                                                 AM: {stop.morning_eta ?? "—"} · PM:{" "}
                                                 {stop.evening_eta ?? "—"}
                                             </div>
@@ -588,13 +588,13 @@ export default function VendorRouteDetailPage({
                                         <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                                             <button
                                                 onClick={() => handleStopEditClick(stop)}
-                                                className="p-1 hover:bg-gray-100 rounded text-blue-500"
+                                                className="p-1 hover:bg-row-hover rounded text-info-ink"
                                             >
                                                 <Edit className="w-3 h-3" />
                                             </button>
                                             <button
                                                 onClick={() => handleStopDelete(stop.id)}
-                                                className="p-1 hover:bg-gray-100 rounded text-red-500"
+                                                className="p-1 hover:bg-row-hover rounded text-danger-ink"
                                             >
                                                 <Trash className="w-3 h-3" />
                                             </button>
@@ -610,12 +610,12 @@ export default function VendorRouteDetailPage({
     );
 }
 
-const labelXsCls = "block text-xs font-medium text-gray-600 mb-0.5";
+const labelXsCls = "block text-xs font-medium text-fg-secondary mb-0.5";
 const inputSmCls =
-    "w-full border border-gray-300 rounded px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-[#f47f00]";
+    "w-full border border-line-strong rounded px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-ring";
 const selectCls =
-    "w-full border border-gray-300 rounded-lg px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-[#f47f00]";
+    "w-full border border-line-strong rounded-lg px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-ring";
 const saveBtnCls =
-    "inline-flex items-center bg-[#f47f00] text-white px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-[#d96e00] disabled:opacity-50";
+    "inline-flex items-center bg-primary text-white px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-primary-hover disabled:opacity-50";
 const cancelBtnCls =
-    "border border-gray-300 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-gray-50";
+    "border border-line-strong text-fg-secondary px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-row-hover";
