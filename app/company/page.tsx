@@ -165,15 +165,16 @@ export default function CompanyDashboardPage() {
       href: companyPath("/company/bookings"),
     });
   }
-  // Only for companies that can open Invoices; otherwise the row would lead to a blocked page.
-  if (access.can.invoicing && c.outstandingAmount > 0) {
+  // Shown to every company with money owed. It links to Invoices only when the company can open that
+  // page; where Invoices is hidden the amount still shows, as a plain row with no link.
+  if (c.outstandingAmount > 0) {
     attention.push({
       key: "invoices",
       tone: overdue > 0 ? "danger" : "warning",
       icon: "invoice",
       title: t("attention.outstanding", { amount: f.money(c.outstandingAmount) }),
       detail: t("attention.outstandingDetail", { overdue, pending: invoices.length - overdue }),
-      href: companyPath("/company/invoicing"),
+      href: access.can.invoicing ? companyPath("/company/invoicing") : undefined,
     });
   }
   if ((hasChauffeur || hasShuttle) && highPriority > 0) {

@@ -14,7 +14,8 @@ export interface AttentionItem {
   icon: "unassigned" | "invoice" | "leakage" | "upcoming";
   title: string;
   detail?: ReactNode;
-  href: string;
+  /** Where the item gets resolved. Without one the row is informational and not clickable. */
+  href?: string;
 }
 
 const ICONS = { unassigned: UserX, invoice: FileWarning, leakage: TrendingDown, upcoming: CalendarClock };
@@ -24,7 +25,7 @@ const TONE = {
   neutral: "bg-subtle text-fg-muted",
 };
 
-/** What someone should act on today, most urgent first. Every row links to where it gets resolved. */
+/** What someone should act on today, most urgent first. Rows with an href link to where they get resolved. */
 export function AttentionList({ items }: { items: AttentionItem[] }) {
   const t = useTranslations("company.overview.attention");
   const order = { danger: 0, warning: 1, neutral: 2 };
@@ -54,18 +55,27 @@ export function AttentionList({ items }: { items: AttentionItem[] }) {
         <ul className="mt-3 divide-y divide-line border-t border-line">
           {sorted.map((item) => {
             const Icon = ICONS[item.icon];
+            const body = (
+              <>
+                <span className={cn("mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md", TONE[item.tone])}>
+                  <Icon className="size-3.5" aria-hidden="true" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-medium text-fg">{item.title}</span>
+                  {item.detail && <span className="mt-0.5 block text-xs text-fg-muted">{item.detail}</span>}
+                </span>
+              </>
+            );
             return (
               <li key={item.key}>
-                <Link href={item.href} className={cn("group flex items-start gap-3 px-4 py-3 transition-colors hover:bg-row-hover sm:px-5", focusRingInset)}>
-                  <span className={cn("mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md", TONE[item.tone])}>
-                    <Icon className="size-3.5" aria-hidden="true" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium text-fg">{item.title}</span>
-                    {item.detail && <span className="mt-0.5 block text-xs text-fg-muted">{item.detail}</span>}
-                  </span>
-                  <ChevronRight className="mt-1 size-4 shrink-0 text-fg-muted transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
-                </Link>
+                {item.href ? (
+                  <Link href={item.href} className={cn("group flex items-start gap-3 px-4 py-3 transition-colors hover:bg-row-hover sm:px-5", focusRingInset)}>
+                    {body}
+                    <ChevronRight className="mt-1 size-4 shrink-0 text-fg-muted transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
+                  </Link>
+                ) : (
+                  <div className="flex items-start gap-3 px-4 py-3 sm:px-5">{body}</div>
+                )}
               </li>
             );
           })}
