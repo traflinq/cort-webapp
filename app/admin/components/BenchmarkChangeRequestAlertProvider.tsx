@@ -7,6 +7,8 @@ import { Fuel, X } from "@/app/components/icons";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { apiClient } from "../../lib/services/api-client";
+import { useHasSession } from "../../lib/hooks/useHasSession";
+import { socketAuth } from "../../lib/realtime/ridesSocket";
 import { IconButton, focusRing } from "../ui";
 
 type BenchmarkSnapshot = {
@@ -74,6 +76,7 @@ export function BenchmarkChangeRequestAlertProvider() {
   const socketRef = useRef<Socket | null>(null);
   const [alerts, setAlerts] = useState<BenchmarkChangeAlert[]>([]);
   const router = useRouter();
+  const hasSession = useHasSession();
 
   const upsertAlert = useCallback((alert: BenchmarkChangeAlert) => {
     setAlerts((prev) => {
@@ -83,8 +86,7 @@ export function BenchmarkChangeRequestAlertProvider() {
   }, []);
 
   useEffect(() => {
-    const token = typeof window !== "undefined" ? localStorage.getItem("auth_token") : null;
-    if (!token) return;
+    if (!hasSession) return;
 
     let cancelled = false;
 
@@ -102,7 +104,7 @@ export function BenchmarkChangeRequestAlertProvider() {
 
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
     const socket = io(`${apiUrl}/rides`, {
-      auth: { token },
+      auth: socketAuth(),
       transports: ["websocket"],
       reconnection: true,
       reconnectionAttempts: Infinity,
@@ -126,7 +128,7 @@ export function BenchmarkChangeRequestAlertProvider() {
       socket.disconnect();
       socketRef.current = null;
     };
-  }, [upsertAlert]);
+  }, [hasSession, upsertAlert]);
 
   const dismiss = (id: number) => setAlerts((prev) => prev.filter((a) => a.id !== id));
 

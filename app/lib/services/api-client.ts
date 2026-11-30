@@ -82,116 +82,167 @@ export type { LoginRequest, LoginResponse, ProfileResponse, SignupRequest } from
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
+/**
+ * Session model (web):
+ * - The refresh token lives only in an httpOnly cookie set by the API, so page
+ *   script can never read it. The API puts it there when an /auth/ request
+ *   carries `X-Session-Transport: cookie` from one of our origins.
+ * - The access token (15 min JWT) lives only in this module's memory. A page
+ *   load starts signed-out and restores the session from the cookie.
+ */
+const SESSION_TRANSPORT_HEADER = { 'X-Session-Transport': 'cookie' };
+
+/** Keys the pre-cookie builds used. Read once to migrate, then deleted. */
+const LEGACY_ACCESS_KEY = 'auth_token';
+const LEGACY_REFRESH_KEY = 'refresh_token';
+
+/** Refresh this long before the access token expires. */
+const REFRESH_SKEW_MS = 60_000;
+
+/** Auth endpoints whose 401 means "bad input", not "access token expired". */
+const NO_REFRESH_ON_401 = [
+    '/auth/login',
+    '/auth/signup',
+    '/auth/refresh-token',
+    '/auth/logout',
+    '/auth/impersonate/exchange',
+];
+
+function tokenExpiresAtMs(token: string): number | null {
+    try {
+        const payload = token.split('.')[1];
+        const json = atob(payload.replace(/-/g, '+').replace(/_/g, '/'));
+        const exp = JSON.parse(json).exp;
+        return typeof exp === 'number' ? exp * 1000 : null;
+    } catch {
+        return null;
+    }
+}
+
+function readLegacyRefreshToken(): string | null {
+    try {
+        return localStorage.getItem(LEGACY_REFRESH_KEY);
+    } catch {
+        return null;
+    }
+}
+
+function clearLegacyStorage(): void {
+    try {
+        localStorage.removeItem(LEGACY_ACCESS_KEY);
+        localStorage.removeItem(LEGACY_REFRESH_KEY);
+    } catch {
+        // storage blocked — nothing to clear
+    }
+}
+
 class ApiClient {
     private baseUrl: string;
-    private isRefreshing = false;
-    private refreshSubscribers: { resolve: (token: string) => void; reject: (error: any) => void }[] = [];
+    private accessToken: string | null = null;
+    private refreshPromise: Promise<string | null> | null = null;
+    private restorePromise: Promise<void> | null = null;
+    private tokenListeners = new Set<() => void>();
 
     constructor() {
         this.baseUrl = API_URL;
     }
 
-    /**
-     * Get stored auth token from localStorage
-     */
     private getToken(): string | null {
-        if (typeof window === 'undefined') return null;
-        return localStorage.getItem('auth_token');
+        return this.accessToken;
     }
 
-    /**
-     * Get stored refresh token from localStorage
-     */
-    private getRefreshToken(): string | null {
-        if (typeof window === 'undefined') return null;
-        return localStorage.getItem('refresh_token');
+    private setToken(token: string | null): void {
+        if (this.accessToken === token) return;
+        this.accessToken = token;
+        this.tokenListeners.forEach((fn) => fn());
     }
 
-    /**
-     * Store auth token in localStorage
-     */
-    private setToken(token: string): void {
-        if (typeof window === 'undefined') return;
-        localStorage.setItem('auth_token', token);
-    }
-
-    /**
-     * Store refresh token in localStorage
-     */
-    private setRefreshToken(token: string): void {
-        if (typeof window === 'undefined') return;
-        localStorage.setItem('refresh_token', token);
-    }
-
-    /**
-     * Remove auth tokens from localStorage
-     */
     private removeToken(): void {
-        if (typeof window === 'undefined') return;
-        localStorage.removeItem('auth_token');
-        localStorage.removeItem('refresh_token');
+        this.setToken(null);
+        if (typeof window !== 'undefined') clearLegacyStorage();
     }
 
+    /** Subscribe to sign-in / sign-out / token rotation (for useSyncExternalStore). */
+    subscribeToken = (listener: () => void): (() => void) => {
+        this.tokenListeners.add(listener);
+        return () => {
+            this.tokenListeners.delete(listener);
+        };
+    };
+
     /**
-     * Request a new access token using the refresh token
+     * Get a new access token from the refresh cookie. Single-flight within the
+     * tab, and serialised across tabs with a Web Lock when available.
      */
-    private async refreshToken(): Promise<string | null> {
-        const refreshToken = this.getRefreshToken();
-        if (!refreshToken) {
+    private refreshToken(): Promise<string | null> {
+        if (typeof window === 'undefined') return Promise.resolve(null);
+        if (!this.refreshPromise) {
+            const run = () => this.doRefresh();
+            const locked = async (): Promise<string | null> =>
+                typeof navigator !== 'undefined' && navigator.locks
+                    ? navigator.locks.request('cort-auth-refresh', run)
+                    : run();
+            this.refreshPromise = locked().finally(() => {
+                this.refreshPromise = null;
+            });
+        }
+        return this.refreshPromise;
+    }
+
+    private async doRefresh(): Promise<string | null> {
+        // A tab from before the cookie switch still has its refresh token in
+        // localStorage: send it once so the API moves it into the cookie.
+        const legacy = readLegacyRefreshToken();
+        let response: Response;
+        try {
+            response = await fetch(`${this.baseUrl}/auth/refresh-token`, {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json', ...SESSION_TRANSPORT_HEADER },
+                body: JSON.stringify(legacy ? { refreshToken: legacy } : {}),
+            });
+        } catch (error) {
+            // Offline / API unreachable: not a sign-out, keep what we have.
+            console.error('Token refresh failed:', error);
             return null;
         }
 
-        try {
-            const response = await fetch(`${this.baseUrl}/auth/refresh-token`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ refreshToken }),
-            });
-
-            if (!response.ok) {
-                throw new Error('Failed to refresh token');
-            }
-
-            const data = await response.json();
-            const { session } = data.data;
-
-            if (session?.access_token) {
-                this.setToken(session.access_token);
-                if (session.refresh_token) {
-                    this.setRefreshToken(session.refresh_token);
-                }
-                return session.access_token;
-            }
-        } catch (error) {
-            console.error('Token refresh failed:', error);
+        if (response.status === 401 || response.status === 403) {
             this.removeToken();
+            return null;
         }
-        return null;
+        if (!response.ok) return null;
+
+        if (legacy) clearLegacyStorage();
+        const data = await response.json().catch(() => null);
+        const token: string | undefined = data?.data?.session?.access_token;
+        if (!token) return null;
+        this.setToken(token);
+        return token;
     }
 
     /**
-     * Add callback to be executed after token refresh
+     * Restore the session from the refresh cookie after a page load. Safe to
+     * call repeatedly; resolves once the token (or its absence) is known.
      */
-    private onRefreshed(token: string) {
-        this.refreshSubscribers.forEach(({ resolve }) => resolve(token));
-        this.refreshSubscribers = [];
+    restoreSession(): Promise<void> {
+        if (this.accessToken) return Promise.resolve();
+        if (!this.restorePromise) {
+            this.restorePromise = this.refreshToken().then(() => undefined);
+        }
+        return this.restorePromise;
     }
 
-    /**
-     * Add callback to be executed after token refresh failure
-     */
-    private onRefreshFailed(error: any) {
-        this.refreshSubscribers.forEach(({ reject }) => reject(error));
-        this.refreshSubscribers = [];
-    }
-
-    /**
-     * Add subscriber to wait for token refresh
-     */
-    private subscribeTokenRefresh(resolve: (token: string) => void, reject: (error: any) => void) {
-        this.refreshSubscribers.push({ resolve, reject });
+    /** A valid access token, refreshing first if it is about to expire. */
+    async getFreshAccessToken(): Promise<string | null> {
+        if (this.restorePromise) await this.restorePromise;
+        const token = this.accessToken;
+        if (!token) return null;
+        const expiresAt = tokenExpiresAtMs(token);
+        if (expiresAt !== null && expiresAt - Date.now() < REFRESH_SKEW_MS) {
+            return (await this.refreshToken()) ?? this.accessToken;
+        }
+        return token;
     }
 
     /**
@@ -224,9 +275,12 @@ class ApiClient {
      */
     public async request<T>(
         endpoint: string,
-        options: RequestInit = {}
+        options: RequestInit = {},
+        retried = false,
     ): Promise<T> {
-        const token = this.getToken();
+        const isAuthEndpoint = endpoint.startsWith('/auth/');
+        const noRefresh = NO_REFRESH_ON_401.some((path) => endpoint.startsWith(path));
+        const token = noRefresh ? this.getToken() : await this.getFreshAccessToken();
         const headers: Record<string, string> = {
             ...(options.headers as Record<string, string>),
         };
@@ -240,48 +294,24 @@ class ApiClient {
             headers['Authorization'] = `Bearer ${token}`;
         }
 
+        if (isAuthEndpoint) {
+            Object.assign(headers, SESSION_TRANSPORT_HEADER);
+        }
+
         const response = await fetch(`${this.baseUrl}${endpoint}`, {
             ...options,
             headers,
+            // The refresh cookie is scoped to /auth on the API host.
+            ...(isAuthEndpoint ? { credentials: 'include' as const } : {}),
         });
 
-        // Handle 401 Unauthorized - Try to refresh token
-        // Skip for login which specifically handles 401 for invalid credentials
-        // And skip for refresh-token itself to avoid infinite loops
-        if (response.status === 401 && !endpoint.includes('/auth/login') && !endpoint.includes('/auth/refresh-token')) {
-            if (this.isRefreshing) {
-                return new Promise((resolve, reject) => {
-                    this.subscribeTokenRefresh(
-                        async (newToken) => {
-                            try {
-                                resolve(await this.request(endpoint, options));
-                            } catch (e) {
-                                reject(e);
-                            }
-                        },
-                        (err) => reject(err)
-                    );
-                });
+        // Access token expired or was revoked: refresh once and retry.
+        if (response.status === 401 && !retried && !noRefresh) {
+            const newToken = await this.refreshToken();
+            if (!newToken) {
+                throw new Error('Session expired');
             }
-
-            this.isRefreshing = true;
-            try {
-                const newToken = await this.refreshToken();
-                this.isRefreshing = false;
-
-                if (newToken) {
-                    this.onRefreshed(newToken);
-                    return this.request(endpoint, options);
-                } else {
-                    const error = new Error('Session expired');
-                    this.onRefreshFailed(error);
-                    throw error;
-                }
-            } catch (err) {
-                this.isRefreshing = false;
-                this.onRefreshFailed(err);
-                throw err;
-            }
+            return this.request<T>(endpoint, options, true);
         }
 
         return this.parseResponse<T>(response);
@@ -291,7 +321,7 @@ class ApiClient {
      * Download blob from endpoint (with auth)
      */
     async downloadPdf(endpoint: string, filename: string): Promise<void> {
-        const token = this.getToken();
+        const token = await this.getFreshAccessToken();
         const headers: Record<string, string> = {};
 
         if (token) {
@@ -333,7 +363,7 @@ class ApiClient {
      * View PDF in a new tab (with auth)
      */
     async viewPdf(endpoint: string): Promise<void> {
-        const token = this.getToken();
+        const token = await this.getFreshAccessToken();
         const headers: Record<string, string> = {};
 
         if (token) {
@@ -362,10 +392,8 @@ class ApiClient {
         });
 
         if (response.data?.session?.access_token) {
+            clearLegacyStorage();
             this.setToken(response.data.session.access_token);
-            if (response.data.session.refresh_token) {
-                this.setRefreshToken(response.data.session.refresh_token);
-            }
         }
 
         return response;
@@ -378,10 +406,8 @@ class ApiClient {
         });
 
         if (response.data?.session?.access_token) {
+            clearLegacyStorage();
             this.setToken(response.data.session.access_token);
-            if (response.data.session.refresh_token) {
-                this.setRefreshToken(response.data.session.refresh_token);
-            }
         }
 
         return response;
@@ -446,17 +472,6 @@ class ApiClient {
         return url;
     }
 
-    storeSession(session: { access_token: string; refresh_token?: string }): void {
-        this.setToken(session.access_token);
-        if (session.refresh_token) {
-            this.setRefreshToken(session.refresh_token);
-        }
-    }
-
-    clearSession(): void {
-        this.removeToken();
-    }
-
     isAuthenticated(): boolean {
         return !!this.getToken();
     }
@@ -513,7 +528,7 @@ class ApiClient {
 
     /**
      * Exchanges a one-time impersonation ticket for a real session, storing
-     * the returned tokens exactly like `login()` does.
+     * it exactly like `login()` does (refresh token goes to the cookie).
      */
     async exchangeImpersonationTicket(ticket: string): Promise<LoginResponse> {
         const response = await this.request<LoginResponse>('/auth/impersonate/exchange', {
@@ -522,10 +537,8 @@ class ApiClient {
         });
 
         if (response.data?.session?.access_token) {
+            clearLegacyStorage();
             this.setToken(response.data.session.access_token);
-            if (response.data.session.refresh_token) {
-                this.setRefreshToken(response.data.session.refresh_token);
-            }
         }
 
         return response;

@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { useParams } from 'next/navigation';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertCircle, Ban, CheckCircle2, Clock } from "@/app/components/icons";
 import type { MapMarker } from '@/app/admin/ui/Map';
 import { useChauffeurTracking, type ChauffeurLocationPayload, type ChauffeurStatusPayload } from '@/app/lib/hooks/useChauffeurTracking';
@@ -78,10 +78,8 @@ export default function RideShareShortPage() {
     const token = typeof params.token === 'string' ? params.token : '';
     const isValid = Boolean(token);
 
-    // Install share token before child socket effects read localStorage.
-    useLayoutEffect(() => {
-        if (token) localStorage.setItem('auth_token', token);
-    }, [token]);
+    // The share token goes straight to the socket hooks — never into storage,
+    // where it used to overwrite the viewer's own portal session.
     const tokenReady = Boolean(token);
 
     // tripType / tripId come from the snapshot — never from the URL.
@@ -131,6 +129,7 @@ export default function RideShareShortPage() {
         // reuse it instead of the hook making its own .../last-location request.
         initialLat: snapshot?.lat ?? null,
         initialLng: snapshot?.lng ?? null,
+        shareToken: token,
         onRideEnded: () => setEndedKind('COMPLETED'),
     });
 
@@ -155,6 +154,7 @@ export default function RideShareShortPage() {
     useChauffeurTracking({
         bookingId: readyForLive && tripType === 'chauffeur' ? tripId : null,
         userId: '',
+        shareToken: token,
         onLocationUpdate: onChauffeurLocationUpdate,
         onStatusChange: onChauffeurStatusChange,
         onRideEnded: () => setEndedKind((prev) => prev ?? 'COMPLETED'),
