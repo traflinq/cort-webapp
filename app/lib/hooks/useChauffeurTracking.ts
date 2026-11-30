@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useCallback } from 'react';
+import { useHasSession } from './useHasSession';
+import { socketAuth } from '../realtime/ridesSocket';
 import { io, Socket } from 'socket.io-client';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
@@ -28,6 +30,8 @@ export interface UseChauffeurTrackingOptions {
     /** Chauffeur booking ID — maps to the ride room `ride_<bookingId>` */
     bookingId: number | null;
     userId?: string;
+    /** Public ride-share token; when set, used instead of the signed-in session. */
+    shareToken?: string;
     onLocationUpdate?: (data: ChauffeurLocationPayload) => void;
     onStatusChange?: (data: ChauffeurStatusPayload) => void;
     onRideEnded?: () => void;
@@ -51,11 +55,13 @@ export interface UseChauffeurTrackingOptions {
 export function useChauffeurTracking({
     bookingId,
     userId = '',
+    shareToken,
     onLocationUpdate,
     onStatusChange,
     onRideEnded,
     onDistanceUpdate,
 }: UseChauffeurTrackingOptions) {
+    const hasSession = useHasSession();
     const socketRef = useRef<Socket | null>(null);
 
     // Stable callback refs — avoids remounting the socket when callbacks change
@@ -71,13 +77,12 @@ export function useChauffeurTracking({
     useEffect(() => {
         if (!bookingId) return;
 
-        const token = typeof window !== 'undefined' ? localStorage.getItem('auth_token') : null;
-        if (!token) return;
+        if (!shareToken && !hasSession) return;
 
         const bookingIdStr = String(bookingId);
 
         const socket = io(`${API_URL}/rides`, {
-            auth: { token },
+            auth: socketAuth(shareToken),
             transports: ['websocket'],
             reconnection: true,
             reconnectionAttempts: Infinity,
@@ -126,7 +131,7 @@ export function useChauffeurTracking({
             socket.disconnect();
             socketRef.current = null;
         };
-    }, [bookingId, userId]);
+    }, [bookingId, userId, shareToken, hasSession]);
 
     /** Manually emit an arbitrary event (e.g. chauffeur:request-captain) */
     const emit = useCallback(

@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useHasSession } from './useHasSession';
+import { socketAuth } from '../realtime/ridesSocket';
 import { io, Socket } from 'socket.io-client';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
@@ -48,6 +50,8 @@ export interface UseShuttleTrackingOptions {
     initialLng?: number | null;
     userId?: string;
     role?: 'driver' | 'employee';
+    /** Public ride-share token; when set, used instead of the signed-in session. */
+    shareToken?: string;
     onStopArrived?: (data: StopArrivedPayload) => void;
     onRideProceeding?: (data: RideProceedingPayload) => void;
     onAttendanceMarked?: (data: AttendanceMarkedPayload) => void;
@@ -61,12 +65,14 @@ export function useShuttleTracking({
     initialLng = null,
     userId = '',
     role = 'employee',
+    shareToken,
     onStopArrived,
     onRideProceeding,
     onAttendanceMarked,
     onRideEnded,
     onDistanceUpdate,
 }: UseShuttleTrackingOptions) {
+    const hasSession = useHasSession();
     const socketRef = useRef<Socket | null>(null);
     const tripIdRef = useRef<string | null>(null);
 
@@ -97,14 +103,13 @@ export function useShuttleTracking({
     useEffect(() => {
         if (!tripId) return;
 
-        const token = typeof window !== 'undefined' ? localStorage.getItem('auth_token') : null;
-        if (!token) return;
+        if (!shareToken && !hasSession) return;
 
         const tripIdStr = String(tripId);
         tripIdRef.current = tripIdStr;
 
         const socket = io(`${API_URL}/rides`, {
-            auth: { token },
+            auth: socketAuth(shareToken),
             transports: ['websocket'],
             reconnection: true,
             reconnectionAttempts: Infinity,
@@ -185,7 +190,7 @@ export function useShuttleTracking({
             setCurrentStopName(null);
             setNextStopName(null);
         };
-    }, [tripId, userId, role]);
+    }, [tripId, userId, role, shareToken, hasSession]);
 
     return { driverCoord, isConnected, distanceKm, currentStopName, nextStopName };
 }

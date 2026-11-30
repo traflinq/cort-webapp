@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import type { Socket } from "socket.io-client";
 import { acquireRidesSocket } from "../../lib/realtime/ridesSocket";
+import { useHasSession } from "../../lib/hooks/useHasSession";
 import { toast } from "sonner";
 import { Bell } from "@/app/components/icons";
 import { apiClient } from "../../lib/services/api-client";
@@ -39,6 +40,7 @@ interface DeleteRequestsBellProps {
  */
 export function DeleteRequestsBell({ collapsed = false, variant = "nav" }: DeleteRequestsBellProps) {
   const { isSuperAdmin } = useAuth();
+  const hasSession = useHasSession();
   const socketRef = useRef<Socket | null>(null);
   const [pendingCount, setPendingCount] = useState(0);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -53,13 +55,11 @@ export function DeleteRequestsBell({ collapsed = false, variant = "nav" }: Delet
   }, []);
 
   useEffect(() => {
-    if (!isSuperAdmin) return;
-    const token = typeof window !== "undefined" ? localStorage.getItem("auth_token") : null;
-    if (!token) return;
+    if (!isSuperAdmin || !hasSession) return;
 
     const countTimer = window.setTimeout(() => void fetchPendingCount(), 0);
 
-    const { socket, release } = acquireRidesSocket(token);
+    const { socket, release } = acquireRidesSocket();
     socketRef.current = socket;
 
     socket.on("record:delete_request", (payload: DeleteRequestSocketAlert) => {
@@ -76,7 +76,7 @@ export function DeleteRequestsBell({ collapsed = false, variant = "nav" }: Delet
       release();
       socketRef.current = null;
     };
-  }, [isSuperAdmin, fetchPendingCount]);
+  }, [isSuperAdmin, hasSession, fetchPendingCount]);
 
   if (!isSuperAdmin) return null;
 

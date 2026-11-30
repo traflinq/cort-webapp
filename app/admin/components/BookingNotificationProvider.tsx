@@ -8,6 +8,7 @@ import { AdminToaster } from "../ui/Toast";
 import { X } from "@/app/components/icons";
 import { useRouter } from "next/navigation";
 import { useWebPush } from "../../lib/hooks/useWebPush";
+import { useHasSession } from "../../lib/hooks/useHasSession";
 
 type BookingSocketPayload = {
   id: number;
@@ -56,16 +57,13 @@ export function BookingNotificationProvider() {
   const [immediateAlerts, setImmediateAlerts] = useState<ImmediateAlert[]>([]);
   const router = useRouter();
 
-  const isAuthenticated =
-    typeof window !== "undefined" ? !!localStorage.getItem("auth_token") : false;
+  const isAuthenticated = useHasSession();
   useWebPush(isAuthenticated);
 
   useEffect(() => {
-    const token =
-      typeof window !== "undefined" ? localStorage.getItem("auth_token") : null;
-    if (!token) return;
+    if (!isAuthenticated) return;
 
-    const { socket, release } = acquireRidesSocket(token);
+    const { socket, release } = acquireRidesSocket();
     socketRef.current = socket;
 
     socket.on("booking:new", (booking: BookingSocketPayload) => {
@@ -126,7 +124,7 @@ export function BookingNotificationProvider() {
       release();
       socketRef.current = null;
     };
-  }, [router]);
+  }, [isAuthenticated, router]);
 
   const dismiss = (id: number) =>
     setImmediateAlerts((prev) => prev.filter((a) => a.id !== id));

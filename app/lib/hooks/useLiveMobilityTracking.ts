@@ -23,6 +23,8 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
+import { useHasSession } from './useHasSession';
+import { socketAuth } from '../realtime/ridesSocket';
 import { io, Socket } from 'socket.io-client';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
@@ -54,6 +56,7 @@ type TripType = 'shuttle' | 'chauffeur';
 export function useLiveMobilityTracking(
     tripIds: { id: number | string; type: TripType; lastLat?: number | null; lastLng?: number | null }[],
 ) {
+    const hasSession = useHasSession();
     const socketRef = useRef<Socket | null>(null);
     const joinedRoomsRef = useRef<Set<string>>(new Set());
     /** Persists tripId → type so reconnect joins include the correct tripType */
@@ -67,12 +70,10 @@ export function useLiveMobilityTracking(
 
     // ── Effect 1: establish socket once ────────────────────────────────────
     useEffect(() => {
-        const token =
-            typeof window !== 'undefined' ? localStorage.getItem('auth_token') : null;
-        if (!token) return;
+        if (!hasSession) return;
 
         const socket = io(`${API_URL}/rides`, {
-            auth: { token },
+            auth: socketAuth(),
             transports: ['websocket'],
             reconnection: true,
             // Never stop retrying — match expo's Infinity approach
@@ -182,7 +183,7 @@ export function useLiveMobilityTracking(
             setVehicleCoords({});
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []); // socket is created once
+    }, [hasSession]); // one socket per signed-in session
 
     // ── Effect 2: join/leave rooms when tripIds list changes ───────────────
     useEffect(() => {
@@ -250,7 +251,7 @@ export function useLiveMobilityTracking(
         });
 
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [tripIdsKey]);
+    }, [tripIdsKey, hasSession]);
 
     // Exclude pre-seeded placeholder entries (updatedAt === 0) — these have no real GPS
     // position yet and would cause map markers to briefly appear at (0, 0).

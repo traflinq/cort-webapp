@@ -1,22 +1,37 @@
 import { io, type Socket } from "socket.io-client";
+import { apiClient } from "../services/api-client";
 
 let shared: Socket | null = null;
-let shared_token: string | null = null;
 let refs = 0;
+
+/**
+ * Socket.IO `auth` callback, evaluated on every (re)connect. Access tokens are
+ * memory-only and rotate every 15 minutes, so a reconnect must fetch the
+ * current one rather than reuse the token the socket was created with.
+ * `shareToken` is for the public ride-share page, which has no session.
+ */
+export function socketAuth(shareToken?: string) {
+  return (cb: (data: object) => void) => {
+    if (shareToken) {
+      cb({ token: shareToken });
+      return;
+    }
+    apiClient.getFreshAccessToken().then(
+      (token) => cb({ token }),
+      () => cb({}),
+    );
+  };
+}
 
 /**
  * Ref-counted `/rides` socket shared by every admin consumer, so one tab keeps one websocket.
  * Callers attach their own listeners and must call `release` (and `socket.off` their handlers) on cleanup.
  */
-export function acquireRidesSocket(token: string): { socket: Socket; release: () => void } {
-  if (shared && shared_token !== token) {
-    shared.disconnect();
-    shared = null;
-  }
+export function acquireRidesSocket(): { socket: Socket; release: () => void } {
   if (!shared) {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
     shared = io(`${apiUrl}/rides`, {
-      auth: { token },
+      auth: socketAuth(),
       transports: ["websocket"],
       reconnection: true,
       reconnectionAttempts: Infinity,
@@ -24,7 +39,6 @@ export function acquireRidesSocket(token: string): { socket: Socket; release: ()
       reconnectionDelayMax: 30_000,
       randomizationFactor: 0.5,
     });
-    shared_token = token;
   }
   refs += 1;
   const socket = shared;
@@ -38,7 +52,6 @@ export function acquireRidesSocket(token: string): { socket: Socket; release: ()
       if (refs <= 0 && shared === socket) {
         socket.disconnect();
         shared = null;
-        shared_token = null;
         refs = 0;
       }
     },

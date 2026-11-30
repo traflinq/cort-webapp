@@ -12,6 +12,7 @@ import {
     CrudAction,
 } from '../types/auth-types';
 import { staffHasCrud } from '../utils/staff-permissions';
+import { useHasSession } from '../hooks/useHasSession';
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -26,6 +27,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         try {
             setLoading(true);
             setError(null);
+
+            // The access token is memory-only: after a reload, get one from
+            // the httpOnly refresh cookie before deciding we're signed out.
+            await apiClient.restoreSession();
 
             if (!apiClient.isAuthenticated()) {
                 setUser(null);
@@ -101,7 +106,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         );
     }, []);
 
-    const isAuthenticated = !!user && !!apiClient.isAuthenticated();
+    const hasSession = useHasSession();
+    const isAuthenticated = !!user && hasSession;
     const isSuperAdmin = user?.role === UserRole.SUPER_ADMIN;
     const isInternalStaff = user?.role === UserRole.INTERNAL_STAFF;
     const isCompanyAdmin = user?.role === UserRole.COMPANY_ADMIN;
