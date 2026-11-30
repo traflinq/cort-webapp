@@ -24,6 +24,7 @@ import { formatCurrency, formatNumber } from "../../lib/format";
 import { useVendorLogColumns } from "../components/log-columns";
 import { SettlementDrawer } from "../components/SettlementDrawer";
 import { VendorDistanceDialog } from "../components/VendorDistanceDialog";
+import { useVendorCostEdit } from "../components/VendorCostDialog";
 import { PAYMENT_STATUS_OPTIONS, type VendorLogRow } from "../components/types";
 
 export default function VendorLogsPage() {
@@ -60,6 +61,7 @@ function VendorLogsContent() {
     refresh();
   }, [refresh]);
 
+  const costEdit = useVendorCostEdit({ canEdit: canEditPayments, onSaved: refresh });
   const [settlementLog, setSettlementLog] = useState<VendorLogRow | null>(null);
   const [settlementOpen, setSettlementOpen] = useState(false);
   const [distanceLog, setDistanceLog] = useState<VendorLogRow | null>(null);
@@ -129,6 +131,7 @@ function VendorLogsContent() {
           onRowClick={openSettlement}
           rowActions={(log) => [
             { label: "View settlement", onSelect: () => openSettlement(log) },
+            costEdit.rowAction(log),
             {
               label: "Edit vendor distance",
               icon: <Ruler />,
@@ -151,6 +154,7 @@ function VendorLogsContent() {
       </Card>
 
       <SettlementDrawer log={settlementLog} open={settlementOpen} onOpenChange={setSettlementOpen} canEditPayments={canEditPayments} onChanged={refresh} />
+      {costEdit.dialog}
       <VendorDistanceDialog
         log={distanceLog}
         open={distanceOpen}

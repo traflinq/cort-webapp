@@ -749,6 +749,14 @@ class ApiClient {
         });
     }
 
+    /** Change what Cort owes the vendor for a shuttle invoice; paid/remaining/status are re-derived server-side. */
+    async updateInvoiceVendorCost(invoiceId: number, vendorCost: number) {
+        return this.request<{ id: number; vendor_cost: number; vendor_amount_paid: number; vendor_amount_remaining: number; vendor_payment_status: string }>(
+            `/vendors/logs/invoice/${invoiceId}`,
+            { method: 'PATCH', body: JSON.stringify({ vendor_cost: vendorCost }) },
+        );
+    }
+
     async updateVendorTripLog(bookingId: number, vendorDistanceKm: number) {
         return this.request<{ success: boolean; vendor_cost: number }>(`/vendors/logs/${bookingId}`, {
             method: 'PATCH',

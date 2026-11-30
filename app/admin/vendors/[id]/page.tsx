@@ -41,6 +41,7 @@ import { SettlementDrawer } from "../components/SettlementDrawer";
 import { VendorAdvances } from "../components/VendorAdvances";
 import { RecordPaymentDialog } from "../components/RecordPaymentDialog";
 import { VendorPortalAccess } from "../components/VendorPortalAccess";
+import { useVendorCostEdit } from "../components/VendorCostDialog";
 import { isPaidStatus, paymentTargetFor, PAYMENT_STATUS_OPTIONS, type PaymentTarget, type VendorLogRow } from "../components/types";
 
 export default function VendorDetailsPage() {
@@ -129,6 +130,8 @@ function VendorDetailsContent() {
     dispatch(fetchVendorStats(statsParams));
     dispatch(fetchVendorLogs(buildLogParams(logsPagination.page, logsPagination.limit)));
   }, [dispatch, statsParams, buildLogParams, logsPagination.page, logsPagination.limit]);
+
+  const costEdit = useVendorCostEdit({ canEdit: canEditPayments, onSaved: refresh });
 
   // Record payment
   const [paymentTarget, setPaymentTarget] = useState<PaymentTarget | null>(null);
@@ -238,6 +241,7 @@ function VendorDetailsContent() {
                 disabled: !canEditPayments,
                 onSelect: () => openPayment(log),
               },
+              costEdit.rowAction(log),
             ];
           }}
           pagination={{
@@ -252,6 +256,7 @@ function VendorDetailsContent() {
 
       <RecordPaymentDialog target={paymentTarget} open={paymentOpen} onOpenChange={setPaymentOpen} onSubmit={submitPayment} />
       <SettlementDrawer log={settlementLog} open={settlementOpen} onOpenChange={setSettlementOpen} canEditPayments={canEditPayments} onChanged={refresh} />
+      {costEdit.dialog}
     </div>
   );
 }
