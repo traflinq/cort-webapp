@@ -8,6 +8,8 @@
    button labels are ≥ 14px medium. Keep app/company/analytics/cost/charts.tsx,
    app/admin/ui/chart-theme.ts and MAP_COLORS (app/admin/routes/RouteCommandBar.tsx) in sync. */
 :root {
+    /* Native controls (select menus, date pickers, scrollbars) follow the theme. */
+    color-scheme: dark;
     --cort-orange: #e8692e;
     --cort-orange-hover: #f07a43;
     /* Solid fill behind white text (primary buttons). The brand orange is only 3.2:1 with white. */
@@ -115,6 +117,7 @@
 }
 
 [data-theme="light"] {
+    color-scheme: light;
     --cort-orange: #e2622a;
     --cort-orange-hover: #cc5520;
     /* Solid fill behind white text (primary buttons). The brand orange is only 3.5:1 with white. */
