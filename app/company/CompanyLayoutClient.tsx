@@ -2,13 +2,13 @@
 
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { Provider } from "react-redux";
 import { TooltipProvider } from "@/app/admin/ui/Tooltip";
 import { CompanyShell } from "./ui/CompanyShell";
 import { CompanyAccessProvider } from "./lib/access-context";
 import { CompanyThemeProvider } from "./lib/theme-context";
 import { CompanyLocaleProvider } from "./lib/locale-context";
-import { companyStore } from "../lib/store/company-store";
+import { makeCompanyStore } from "../lib/store/company-store";
+import { UserScopedStoreProvider } from "../lib/store/UserScopedStoreProvider";
 import { ProtectedRoute } from "../lib/components/protected-route";
 import { UserRole } from "../lib/types/auth-types";
 import { getCompanyLoginPath, isSaudiRoute, stripSaudiPrefix } from "../lib/i18n/saudi-route";
@@ -28,7 +28,7 @@ function CompanyAppWrapper({ children }: { children: ReactNode }) {
         allowedRoles={[UserRole.COMPANY_ADMIN, UserRole.EMPLOYEE, UserRole.SUPER_ADMIN]}
         redirectTo={getCompanyLoginPath(pathname)}
       >
-        <Provider store={companyStore}>
+        <UserScopedStoreProvider makeStore={makeCompanyStore}>
           <CompanyLocaleProvider>
             <CompanyThemeProvider>
               <CompanyAccessProvider>
@@ -38,7 +38,7 @@ function CompanyAppWrapper({ children }: { children: ReactNode }) {
               </CompanyAccessProvider>
             </CompanyThemeProvider>
           </CompanyLocaleProvider>
-        </Provider>
+        </UserScopedStoreProvider>
       </ProtectedRoute>
     </div>
   );

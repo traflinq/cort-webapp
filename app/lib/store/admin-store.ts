@@ -9,7 +9,8 @@ import vendorLogsReducer from './slices/vendorLogsSlice';
 import adminRoutesReducer from './slices/adminRoutesSlice';
 import employeesReducer from './slices/employeeSlice';
 
-export const adminStore = configureStore({
+/** One store per signed-in user; see UserScopedStoreProvider. */
+export const makeAdminStore = () => configureStore({
     reducer: {
         adminCompanies: adminCompaniesReducer,
         adminVehicles: adminVehiclesReducer,
@@ -23,5 +24,6 @@ export const adminStore = configureStore({
     },
 });
 
-export type AdminRootState = ReturnType<typeof adminStore.getState>;
-export type AdminDispatch = typeof adminStore.dispatch;
+export type AdminStore = ReturnType<typeof makeAdminStore>;
+export type AdminRootState = ReturnType<AdminStore['getState']>;
+export type AdminDispatch = AdminStore['dispatch'];
