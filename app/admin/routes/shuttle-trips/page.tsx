@@ -29,11 +29,7 @@ import { apiClient } from '@/app/lib/services/api-client';
 import { useAuth } from '@/app/lib/contexts/auth-context';
 import { useConfirm } from '@/app/lib/hooks/useConfirm';
 import { useAppDispatch, useAppSelector } from '@/app/lib/store/hooks';
-import {
-    fetchAdminCompanies,
-    selectAdminCompanies,
-    selectAdminCompaniesStatus,
-} from '@/app/lib/store/slices/adminCompaniesSlice';
+import { useCompanyOptions } from '@/app/lib/store/useCompanyOptions';
 import { fetchAdminDrivers, selectAdminDrivers } from '@/app/lib/store/slices/adminDriversSlice';
 import { fetchAdminVehicleOptions, selectAdminVehicleOptions } from '@/app/lib/store/slices/adminVehiclesSlice';
 import { DriverType } from '@/app/lib/services/types/drivers';
@@ -101,8 +97,7 @@ function ShuttleTripsSchedulingContent() {
     const confirm = useConfirm();
     const { hasCrud } = useAuth();
     const canMutate = hasCrud('ops_shuttle', 'update');
-    const companies = useAppSelector(selectAdminCompanies);
-    const companiesStatus = useAppSelector(selectAdminCompaniesStatus);
+    const { companies } = useCompanyOptions();
     const drivers = useAppSelector(selectAdminDrivers);
     const vehicles = useAppSelector(selectAdminVehicleOptions);
 
@@ -164,12 +159,6 @@ function ShuttleTripsSchedulingContent() {
             setListLoading(false);
         }
     }, [fromDate, filterCompanyId, filterRouteId, filterStatus, page]);
-
-    useEffect(() => {
-        if (companiesStatus === 'idle') {
-            dispatch(fetchAdminCompanies({ limit: 200 }));
-        }
-    }, [dispatch, companiesStatus]);
 
     useEffect(() => {
         dispatch(fetchAdminDrivers({ limit: 200, driver_type: DriverType.SHUTTLE }));

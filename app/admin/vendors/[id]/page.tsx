@@ -6,7 +6,7 @@ import { Banknote, Receipt, RouteIcon, Wallet } from "@/app/components/icons";
 import { toast } from "sonner";
 import { useAppDispatch, useAppSelector } from "../../../lib/store/hooks";
 import { selectAdminVendors } from "../../../lib/store/slices/adminVendorsSlice";
-import { fetchAdminCompanies, selectAdminCompanies } from "../../../lib/store/slices/adminCompaniesSlice";
+import { useCompanyOptions } from "../../../lib/store/useCompanyOptions";
 import {
   fetchVendorLogs,
   fetchVendorStats,
@@ -69,7 +69,7 @@ function VendorDetailsContent() {
   const logsError = useAppSelector((s: RootState) => s.vendorLogs.error);
   const logsPagination = useAppSelector(selectVendorLogsPagination);
   const vendors = useAppSelector(selectAdminVendors);
-  const companies = useAppSelector(selectAdminCompanies);
+  const { companies } = useCompanyOptions();
 
   // Vendor name: from the loaded list when available, otherwise fetched directly (direct visits).
   const listedVendor = vendors.find((v) => v.id === vendorId);
@@ -113,10 +113,6 @@ function VendorDetailsContent() {
     () => ({ vendor_id: vendorId, ...(filters.company_id ? { company_id: Number(filters.company_id) } : {}) }),
     [vendorId, filters.company_id],
   );
-
-  useEffect(() => {
-    dispatch(fetchAdminCompanies({ limit: 200 }));
-  }, [dispatch]);
 
   useEffect(() => {
     if (!vendorId) return;

@@ -28,7 +28,7 @@ import { ADMIN_SUBJECTS } from '@/app/lib/abilities/admin-subjects';
 import { useAuth } from '@/app/lib/contexts/auth-context';
 import { useAppDispatch, useAppSelector } from '@/app/lib/store/hooks';
 import { fetchAdminRoutes, selectAdminRoutes, selectAdminRoutesStatus, routeStatus, type Route } from '@/app/lib/store/slices/adminRoutesSlice';
-import { fetchAdminCompanies, selectAdminCompanies, selectAdminCompaniesStatus } from '@/app/lib/store/slices/adminCompaniesSlice';
+import { useCompanyOptions } from '@/app/lib/store/useCompanyOptions';
 import { initials } from './RouteCommandBar';
 import { companyLabel } from '@/app/admin/lib/format';
 
@@ -58,8 +58,7 @@ function RoutesPageContent() {
     const canCreate = ability.can('create', ADMIN_SUBJECTS.routes);
     const routes = useAppSelector(selectAdminRoutes);
     const status = useAppSelector(selectAdminRoutesStatus);
-    const companies = useAppSelector(selectAdminCompanies);
-    const companiesStatus = useAppSelector(selectAdminCompaniesStatus);
+    const { companies, status: companiesStatus } = useCompanyOptions();
     const [selectedCompanyId, setSelectedCompanyId] = useState<number | ''>('');
     const [search, setSearch] = useState('');
     const [view, setView] = useState<RouteView>('all');
@@ -67,10 +66,6 @@ function RoutesPageContent() {
     useEffect(() => {
         dispatch(fetchAdminRoutes({}));
     }, [dispatch]);
-
-    useEffect(() => {
-        if (companiesStatus === 'idle') dispatch(fetchAdminCompanies({ limit: 200 }));
-    }, [dispatch, companiesStatus]);
 
     const companyRoutes = useMemo(
         () => (selectedCompanyId === '' ? [] : routes.filter((r) => routeCompanyId(r) === selectedCompanyId)),

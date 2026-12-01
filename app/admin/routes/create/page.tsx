@@ -7,7 +7,7 @@ import { Building2, MapPin, Trash2 } from "@/app/components/icons";
 import StopAddressSearch from '@/app/admin/ui/StopAddressSearch';
 import { toast } from 'sonner';
 import { useAppDispatch, useAppSelector } from '@/app/lib/store/hooks';
-import { fetchAdminCompanies, selectAdminCompanies, selectAdminCompaniesStatus } from '@/app/lib/store/slices/adminCompaniesSlice';
+import { useCompanyOptions } from '@/app/lib/store/useCompanyOptions';
 import { createAdminRoute, selectAdminRoutesActionStatus } from '@/app/lib/store/slices/adminRoutesSlice';
 import { fetchAdminDrivers, selectAdminDrivers } from '@/app/lib/store/slices/adminDriversSlice';
 import { fetchAdminVehicleOptions, selectAdminVehicleOptions } from '@/app/lib/store/slices/adminVehiclesSlice';
@@ -92,8 +92,7 @@ function SectionTitle({ children, extra }: { children: React.ReactNode; extra?: 
 function CreateRoutePageContent() {
     const router = useRouter();
     const dispatch = useAppDispatch();
-    const companies = useAppSelector(selectAdminCompanies);
-    const companiesStatus = useAppSelector(selectAdminCompaniesStatus);
+    const { companies, status: companiesStatus } = useCompanyOptions();
     const routeActionStatus = useAppSelector(selectAdminRoutesActionStatus);
     const drivers = useAppSelector(selectAdminDrivers);
     const vehicles = useAppSelector(selectAdminVehicleOptions);
@@ -122,10 +121,9 @@ function CreateRoutePageContent() {
     );
 
     useEffect(() => {
-        if (companiesStatus === 'idle') dispatch(fetchAdminCompanies({ limit: 100 }));
         dispatch(fetchAdminDrivers({ limit: 100, driver_type: DriverType.SHUTTLE }));
         dispatch(fetchAdminVehicleOptions({ limit: 100 }));
-    }, [dispatch, companiesStatus]);
+    }, [dispatch]);
 
     const fetchPreviewPolyline = useCallback(async (currentStops: Stop[]) => {
         if (currentStops.length < 2) {

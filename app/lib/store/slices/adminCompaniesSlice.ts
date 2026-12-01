@@ -3,6 +3,8 @@ import { RootState } from '../store';
 import { apiClient, Company, CreateCompanyRequest, UpdateCompanyRequest, QueryCompanyParams } from '../../services/api-client';
 
 const STALE_TIME_MS = 60_000; // 60 seconds
+/** Pickers list every company in one request; well above the real count. */
+const OPTIONS_LIMIT = 1000;
 
 interface AdminCompaniesState {
     companies: Company[];
@@ -17,6 +19,15 @@ interface AdminCompaniesState {
     actionStatus: 'idle' | 'loading' | 'succeeded' | 'failed';
     actionError: string | null;
     lastFetched: number | null;
+    /**
+     * Full company list for selectors/filters. Kept apart from `companies`,
+     * which is the Companies page's paginated, searchable table slice.
+     */
+    options: {
+        items: Company[];
+        status: 'idle' | 'loading' | 'succeeded' | 'failed';
+        lastFetched: number | null;
+    };
 }
 
 const initialState: AdminCompaniesState = {
@@ -32,6 +43,7 @@ const initialState: AdminCompaniesState = {
     actionStatus: 'idle',
     actionError: null,
     lastFetched: null,
+    options: { items: [], status: 'idle', lastFetched: null },
 };
 
 // Async Thunks
@@ -52,6 +64,26 @@ export const fetchAdminCompanies = createAsyncThunk(
             const { lastFetched, status } = state.adminCompanies;
             if (status === 'loading') return false;
             if (params && Object.keys(params).length > 0) return true;
+            if (lastFetched && Date.now() - lastFetched < STALE_TIME_MS) return false;
+            return true;
+        }
+    }
+);
+
+export const fetchCompanyOptions = createAsyncThunk(
+    'adminCompanies/fetchCompanyOptions',
+    async (_: void, { rejectWithValue }) => {
+        try {
+            const response = await apiClient.getCompanies({ limit: OPTIONS_LIMIT });
+            return response.data.data;
+        } catch (err: unknown) {
+            return rejectWithValue(err instanceof Error ? err.message : 'Failed to fetch companies');
+        }
+    },
+    {
+        condition: (_, { getState }) => {
+            const { status, lastFetched } = (getState() as RootState).adminCompanies.options;
+            if (status === 'loading') return false;
             if (lastFetched && Date.now() - lastFetched < STALE_TIME_MS) return false;
             return true;
         }
@@ -134,6 +166,7 @@ export const adminCompaniesSlice = createSlice({
         },
         invalidateCompaniesCache: (state) => {
             state.lastFetched = null;
+            state.options.lastFetched = null;
         },
     },
     extraReducers: (builder) => {
@@ -158,6 +191,16 @@ export const adminCompaniesSlice = createSlice({
                 state.status = 'failed';
                 state.error = action.payload as string;
             })
+            // Company options (selectors)
+            .addCase(fetchCompanyOptions.pending, (state) => {
+                state.options.status = 'loading';
+            })
+            .addCase(fetchCompanyOptions.fulfilled, (state, action) => {
+                state.options = { items: action.payload, status: 'succeeded', lastFetched: Date.now() };
+            })
+            .addCase(fetchCompanyOptions.rejected, (state) => {
+                state.options.status = 'failed';
+            })
             // Create Company
             .addCase(createAdminCompany.pending, (state) => {
                 state.actionStatus = 'loading';
@@ -165,6 +208,7 @@ export const adminCompaniesSlice = createSlice({
             })
             .addCase(createAdminCompany.fulfilled, (state, action) => {
                 state.actionStatus = 'succeeded';
+                state.options.lastFetched = null;
                 // Optimistic update or just invalidation. Since we usually reload, maybe just status update is enough? 
                 // Let's prepend to list for responsiveness if it's not paginated strictly or refresh is handled by component
                 // Ideally, we should refetch or add to list. 
@@ -182,6 +226,7 @@ export const adminCompaniesSlice = createSlice({
             })
             .addCase(updateAdminCompany.fulfilled, (state, action) => {
                 state.actionStatus = 'succeeded';
+                state.options.lastFetched = null;
                 const index = state.companies.findIndex(c => c.id === (action.payload as unknown as Company).id);
                 if (index !== -1) {
                     state.companies[index] = action.payload as unknown as Company;
@@ -198,6 +243,7 @@ export const adminCompaniesSlice = createSlice({
             })
             .addCase(deleteAdminCompany.fulfilled, (state, action) => {
                 state.actionStatus = 'succeeded';
+                state.options.lastFetched = null;
                 state.companies = state.companies.filter(c => c.id !== action.payload);
             })
             .addCase(deleteAdminCompany.rejected, (state, action) => {
@@ -226,6 +272,8 @@ export const selectAdminCompaniesStatus = (state: RootState) => state.adminCompa
 export const selectAdminCompaniesError = (state: RootState) => state.adminCompanies.error;
 export const selectAdminCompaniesActionStatus = (state: RootState) => state.adminCompanies.actionStatus;
 export const selectAdminCompaniesActionError = (state: RootState) => state.adminCompanies.actionError;
+export const selectCompanyOptions = (state: RootState) => state.adminCompanies.options.items;
+export const selectCompanyOptionsStatus = (state: RootState) => state.adminCompanies.options.status;
 export const selectAdminCompaniesPagination = (state: RootState) => state.adminCompanies.pagination;
 
 export default adminCompaniesSlice.reducer;

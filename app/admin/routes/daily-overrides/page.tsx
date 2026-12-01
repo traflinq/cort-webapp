@@ -20,8 +20,7 @@ import { AdminCan } from '@/app/lib/abilities/AdminAbilityProvider';
 import { apiClient, Company } from '@/app/lib/services/api-client';
 import { useAuth } from '@/app/lib/contexts/auth-context';
 import { useConfirm } from '@/app/lib/hooks/useConfirm';
-import { useAppDispatch, useAppSelector } from '@/app/lib/store/hooks';
-import { fetchAdminCompanies, selectAdminCompanies, selectAdminCompaniesStatus } from '@/app/lib/store/slices/adminCompaniesSlice';
+import { useCompanyOptions } from '@/app/lib/store/useCompanyOptions';
 import type { MapPolyline } from '@/app/admin/ui/Map';
 import { Button, Card, CardHeader, ErrorState, Select, useChartTheme } from '@/app/admin/ui';
 import { CrewAssignmentsPanel } from './CrewAssignmentsPanel';
@@ -59,9 +58,7 @@ function DailyOverridesContent() {
     const { hasCrud } = useAuth();
     const canMutate = hasCrud('ops_shuttle', 'update');
     const confirm = useConfirm();
-    const dispatch = useAppDispatch();
-    const companies = useAppSelector(selectAdminCompanies);
-    const companiesStatus = useAppSelector(selectAdminCompaniesStatus);
+    const { companies } = useCompanyOptions();
     const chart = useChartTheme();
 
     const [companyId, setCompanyId] = useState<number | ''>('');
@@ -92,10 +89,6 @@ function DailyOverridesContent() {
         useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
         useSensor(KeyboardSensor, { coordinateGetter: columnKeyboardCoordinates }),
     );
-
-    useEffect(() => {
-        if (companiesStatus === 'idle') dispatch(fetchAdminCompanies({ limit: 200 }));
-    }, [dispatch, companiesStatus]);
 
     const loadRoutes = useCallback(async () => {
         if (companyId === '') {

@@ -22,11 +22,7 @@ import { companyLabel, formatDateTime } from '@/app/admin/lib/format';
 import { lastNDaysRange } from '@/app/admin/lib/dates';
 import { apiClient } from '@/app/lib/services/api-client';
 import { useAppDispatch, useAppSelector } from '@/app/lib/store/hooks';
-import {
-    fetchAdminCompanies,
-    selectAdminCompanies,
-    selectAdminCompaniesStatus,
-} from '@/app/lib/store/slices/adminCompaniesSlice';
+import { useCompanyOptions } from '@/app/lib/store/useCompanyOptions';
 import { fetchAdminRoutes, selectAdminRoutes } from '@/app/lib/store/slices/adminRoutesSlice';
 import { useLoader } from '../daily-overrides/plan-types';
 
@@ -100,8 +96,7 @@ export default function ShuttleAuditPage() {
 
 function ShuttleAuditContent() {
     const dispatch = useAppDispatch();
-    const companies = useAppSelector(selectAdminCompanies);
-    const companiesStatus = useAppSelector(selectAdminCompaniesStatus);
+    const { companies } = useCompanyOptions();
     const routes = useAppSelector(selectAdminRoutes);
 
     const [range, setRange] = useState<DateRange>(() => lastNDaysRange(7));
@@ -117,11 +112,8 @@ function ShuttleAuditContent() {
     const [expandedId, setExpandedId] = useState<number | null>(null);
 
     useEffect(() => {
-        if (companiesStatus === 'idle') {
-            dispatch(fetchAdminCompanies({ limit: 200 }));
-        }
         dispatch(fetchAdminRoutes({}));
-    }, [dispatch, companiesStatus]);
+    }, [dispatch]);
 
     const routeOptions = useMemo(() => {
         if (companyId === '') return routes;
