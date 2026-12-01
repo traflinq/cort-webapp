@@ -343,11 +343,13 @@ export default function Map({
         if (marker.label) {
           const iw = infoWindowRef.current!;
           gmMarker.addListener('click', () => {
+            // Google's info window is always white, so its text colours are fixed
+            // rather than inherited from the (possibly dark) page theme.
             const description = marker.description
               ? `<div style="font-size:11px;color:#4b5563;margin-top:4px">${escapeHtml(marker.description)}</div>`
               : '';
             iw.setContent(
-              `<div style="font-size:12px;font-weight:600">${escapeHtml(marker.label ?? '')}</div>${description}`,
+              `<div style="font-size:12px;font-weight:600;color:#111827">${escapeHtml(marker.label ?? '')}</div>${description}`,
             );
             iw.open({ anchor: gmMarker, map: mapRef.current });
             onMarkerClickRef.current?.(marker.id);
