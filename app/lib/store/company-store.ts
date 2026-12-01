@@ -5,7 +5,8 @@ import bookingsReducer from './slices/bookingsSlice';
 import contractReducer from './slices/contractSlice';
 import employeesReducer from './slices/employeeSlice';
 
-export const companyStore = configureStore({
+/** One store per signed-in user; see UserScopedStoreProvider. */
+export const makeCompanyStore = () => configureStore({
     reducer: {
         company: companyReducer,
         dashboard: dashboardReducer,
@@ -15,5 +16,6 @@ export const companyStore = configureStore({
     },
 });
 
-export type CompanyRootState = ReturnType<typeof companyStore.getState>;
-export type CompanyDispatch = typeof companyStore.dispatch;
+export type CompanyStore = ReturnType<typeof makeCompanyStore>;
+export type CompanyRootState = ReturnType<CompanyStore['getState']>;
+export type CompanyDispatch = CompanyStore['dispatch'];

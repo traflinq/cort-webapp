@@ -7,8 +7,8 @@ import { AdminAbilityProvider } from "../lib/abilities/AdminAbilityProvider";
 import { ConfirmProvider } from "./components/ConfirmProvider";
 import { ProtectedRoute } from "../lib/components/protected-route";
 import { UserRole } from "../lib/types/auth-types";
-import { Provider } from "react-redux";
-import { adminStore } from "../lib/store/admin-store";
+import { makeAdminStore } from "../lib/store/admin-store";
+import { UserScopedStoreProvider } from "../lib/store/UserScopedStoreProvider";
 import { AdminThemeProvider } from "./lib/theme-context";
 import { TooltipProvider } from "./ui/Tooltip";
 
@@ -30,7 +30,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     // redirect (e.g. on logout) keep the portal palette instead of the :root fallback colours.
     <div className="admin-portal">
       <ProtectedRoute allowedRoles={[UserRole.SUPER_ADMIN, UserRole.INTERNAL_STAFF]} redirectTo="/admin/login">
-        <Provider store={adminStore}>
+        <UserScopedStoreProvider makeStore={makeAdminStore}>
           <AdminThemeProvider>
             <AdminAbilityProvider>
               <TooltipProvider delayDuration={300} skipDelayDuration={200}>
@@ -40,7 +40,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
               </TooltipProvider>
             </AdminAbilityProvider>
           </AdminThemeProvider>
-        </Provider>
+        </UserScopedStoreProvider>
       </ProtectedRoute>
     </div>
   );
