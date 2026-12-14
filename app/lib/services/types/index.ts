@@ -86,6 +86,8 @@ export type {
     VendorPaymentTransaction,
     UpdateVendorPaymentRequest,
     CreateVendorAdvanceRequest,
+    ShuttleInvoiceVendorShare,
+    ShuttleInvoiceLinkOption,
 } from './vendors';
 
 // Bookings

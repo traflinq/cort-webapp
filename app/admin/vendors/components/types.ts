@@ -16,6 +16,8 @@ export interface VendorLogRow {
   details?: string | null;
   booking_id?: number | null;
   invoice_id?: number | null;
+  /** Shuttle rows: the vendor whose share of the invoice this row is (an invoice can have several). */
+  vendor_id?: number | null;
   distance?: number | null;
   cost: number;
   amount_paid?: number | null;
@@ -43,6 +45,8 @@ export function isPaidStatus(status: string | null | undefined): boolean {
 export type PaymentTarget = {
   type: VendorLogType;
   id: number;
+  /** Shuttle only: which vendor of the invoice is paid. */
+  vendorId?: number;
   cost: number;
   paid: number;
 };
@@ -51,8 +55,14 @@ export type PaymentTarget = {
 export function paymentTargetFor(log: VendorLogRow): PaymentTarget | null {
   const isShuttle = log.type === "SHUTTLE";
   const id = isShuttle ? log.invoice_id : log.booking_id;
-  if (!id) return null;
-  return { type: isShuttle ? "SHUTTLE" : "CHAUFFEUR", id, cost: Number(log.cost), paid: Number(log.amount_paid || 0) };
+  if (!id || (isShuttle && !log.vendor_id)) return null;
+  return {
+    type: isShuttle ? "SHUTTLE" : "CHAUFFEUR",
+    id,
+    vendorId: isShuttle ? (log.vendor_id ?? undefined) : undefined,
+    cost: Number(log.cost),
+    paid: Number(log.amount_paid || 0),
+  };
 }
 
 export function referenceLabel(log: VendorLogRow): string | null {

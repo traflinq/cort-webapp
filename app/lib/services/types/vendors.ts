@@ -201,6 +201,8 @@ export interface BulkPayVendorLogsDto {
 export interface CreateVendorPaymentRequest {
     booking_id?: number;
     invoice_id?: number;
+    /** Required with invoice_id: which vendor of the shuttle invoice is paid. */
+    vendor_id?: number;
     amount: number;
     payment_method?: string;
     notes?: string;
@@ -229,6 +231,28 @@ export interface VendorPaymentTransaction {
         full_name: string;
         email: string;
     };
+}
+
+/** A vendor's share of a Cort shuttle invoice. */
+export interface ShuttleInvoiceVendorShare {
+    vendor_id: number;
+    vendor_name: string;
+    vendor_cost: number | string | null;
+    vendor_amount_paid: number | string;
+    vendor_amount_remaining: number | string;
+}
+
+/** A Cort shuttle invoice an advance can be linked to (GET /vendors/advances/invoice-options). */
+export interface ShuttleInvoiceLinkOption {
+    id: number;
+    invoice_number: string;
+    billing_month: string | null;
+    billing_period: 'MONTHLY' | 'WEEKLY' | null;
+    period_start: string | null;
+    period_end: string | null;
+    total_amount: number | string | null;
+    company: string | null;
+    vendors: ShuttleInvoiceVendorShare[];
 }
 
 export interface CreateVendorAdvanceRequest {
