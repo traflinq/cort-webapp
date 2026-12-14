@@ -51,7 +51,7 @@ export function SettlementDrawer({ log, open, onOpenChange, canEditPayments, onC
           ) : undefined
         }
       >
-        {log && <SettlementBody key={`${log.type}-${log.booking_id ?? log.invoice_id ?? log.id}`} log={log} canEditPayments={canEditPayments} onChanged={onChanged} />}
+        {log && <SettlementBody key={String(log.id)} log={log} canEditPayments={canEditPayments} onChanged={onChanged} />}
       </DrawerContent>
     </Drawer>
   );
@@ -80,14 +80,14 @@ function SettlementBody({ log, canEditPayments, onChanged }: { log: VendorLogRow
   const loadHistory = React.useCallback(async () => {
     const res: unknown = isShuttle
       ? log.invoice_id
-        ? await apiClient.getVendorInvoicePaymentHistory(log.invoice_id)
+        ? await apiClient.getVendorInvoicePaymentHistory(log.invoice_id, log.vendor_id ?? undefined)
         : []
       : log.booking_id
         ? await apiClient.getVendorPaymentHistory(log.booking_id)
         : [];
     const rows = Array.isArray(res) ? res : ((res as { data?: unknown })?.data ?? []);
     return Array.isArray(rows) ? (rows as VendorPaymentTransaction[]) : [];
-  }, [isShuttle, log.booking_id, log.invoice_id]);
+  }, [isShuttle, log.booking_id, log.invoice_id, log.vendor_id]);
 
   React.useEffect(() => {
     if (!hasHistory) return;

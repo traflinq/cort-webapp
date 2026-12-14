@@ -1,6 +1,7 @@
 "use client";
 
-import { Button, Checkbox, Dialog, DialogContent, Field, FormGrid, Input, Select } from "../../ui";
+import { Plus, Trash2 } from "@/app/components/icons";
+import { Button, Checkbox, Dialog, DialogContent, Field, FormGrid, IconButton, Input, Select } from "../../ui";
 import { companyLabel, formatCurrency, formatNumber } from "../../lib/format";
 import type { InvoicesController } from "../hooks/useInvoices";
 import { PICKER_LIMIT } from "../hooks/useInvoices";
@@ -273,24 +274,38 @@ export function GenerateInvoiceDialog({ inv }: { inv: InvoicesController }) {
             <Checkbox
               checked={inv.isVendorCar}
               onCheckedChange={(c) => inv.setIsVendorCar(c === true)}
-              label="Vehicle is from a vendor (external)"
-              description="Records the vendor and internal cost against this invoice."
+              label="Vehicles are from vendors (external)"
+              description="Records each vendor and what Cort owes it against this invoice. Vendors can also be added later from the vendor page."
             />
             {inv.isVendorCar && (
-              <FormGrid cols={2}>
-                <Field label="Vendor" hint={inv.vendorsTruncated ? `Showing the first ${PICKER_LIMIT} vendors only.` : undefined}>
-                  <Select value={inv.selectedVendorId} onChange={(e) => inv.setSelectedVendorId(e.target.value)} placeholder="Select a vendor">
-                    {inv.allVendors.map((v) => (
-                      <option key={v.id} value={v.id}>
-                        {v.name}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-                <Field label="Vendor cost (internal)">
-                  <Input type="number" min={0} value={inv.vendorCost} onChange={(e) => inv.setVendorCost(e.target.value)} placeholder="e.g. 150000" />
-                </Field>
-              </FormGrid>
+              <div className="space-y-3">
+                {inv.vendorRows.map((row, index) => (
+                  <div key={index} className="flex items-end gap-2">
+                    <FormGrid cols={2} className="flex-1">
+                      <Field label="Vendor" hint={index === 0 && inv.vendorsTruncated ? `Showing the first ${PICKER_LIMIT} vendors only.` : undefined}>
+                        <Select value={row.vendorId} onChange={(e) => inv.updateVendorRow(index, { vendorId: e.target.value })} placeholder="Select a vendor">
+                          {inv.allVendors
+                            .filter((v) => String(v.id) === row.vendorId || !inv.vendorRows.some((r) => r.vendorId === String(v.id)))
+                            .map((v) => (
+                              <option key={v.id} value={v.id}>
+                                {v.name}
+                              </option>
+                            ))}
+                        </Select>
+                      </Field>
+                      <Field label="Vendor cost (internal)" hint={index === 0 ? "Optional. Can be set later." : undefined}>
+                        <Input type="number" min={0} value={row.cost} onChange={(e) => inv.updateVendorRow(index, { cost: e.target.value })} placeholder="e.g. 150000" />
+                      </Field>
+                    </FormGrid>
+                    <IconButton label="Remove vendor" variant="ghost" onClick={() => inv.removeVendorRow(index)}>
+                      <Trash2 />
+                    </IconButton>
+                  </div>
+                ))}
+                <Button type="button" size="sm" variant="outline" leftIcon={<Plus />} onClick={inv.addVendorRow}>
+                  Add another vendor
+                </Button>
+              </div>
             )}
           </div>
         </div>

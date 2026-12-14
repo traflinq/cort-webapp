@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
-import { Banknote, Receipt, RouteIcon, Wallet } from "@/app/components/icons";
+import { Banknote, Link2, Receipt, RouteIcon, Wallet } from "@/app/components/icons";
 import { toast } from "sonner";
 import { useAppDispatch, useAppSelector } from "../../../lib/store/hooks";
 import { selectAdminVendors } from "../../../lib/store/slices/adminVendorsSlice";
@@ -22,6 +22,7 @@ import { useAdminAbility } from "../../../lib/abilities/AdminAbilityProvider";
 import { ADMIN_SUBJECTS } from "../../../lib/abilities/admin-subjects";
 import { apiClient, type Vendor } from "../../../lib/services/api-client";
 import {
+  Button,
   Card,
   CardContent,
   DataTable,
@@ -42,6 +43,7 @@ import { VendorAdvances } from "../components/VendorAdvances";
 import { RecordPaymentDialog } from "../components/RecordPaymentDialog";
 import { VendorPortalAccess } from "../components/VendorPortalAccess";
 import { useVendorCostEdit } from "../components/VendorCostDialog";
+import { AttachShuttleInvoiceDialog } from "../components/AttachShuttleInvoiceDialog";
 import { isPaidStatus, paymentTargetFor, PAYMENT_STATUS_OPTIONS, type PaymentTarget, type VendorLogRow } from "../components/types";
 
 export default function VendorDetailsPage() {
@@ -128,6 +130,7 @@ function VendorDetailsContent() {
   }, [dispatch, statsParams, buildLogParams, logsPagination.page, logsPagination.limit]);
 
   const costEdit = useVendorCostEdit({ canEdit: canEditPayments, onSaved: refresh });
+  const [attachOpen, setAttachOpen] = useState(false);
 
   // Record payment
   const [paymentTarget, setPaymentTarget] = useState<PaymentTarget | null>(null);
@@ -142,7 +145,7 @@ function VendorDetailsContent() {
     if (!paymentTarget) return;
     const payload =
       paymentTarget.type === "SHUTTLE"
-        ? { invoice_id: paymentTarget.id, amount, notes, payment_method: "CASH" as const }
+        ? { invoice_id: paymentTarget.id, vendor_id: paymentTarget.vendorId, amount, notes, payment_method: "CASH" as const }
         : { booking_id: paymentTarget.id, amount, notes, payment_method: "CASH" as const };
     await dispatch(createVendorPayment(payload)).unwrap();
     toast.success("Payment recorded");
@@ -171,7 +174,14 @@ function VendorDetailsContent() {
         back={{ href: "/admin/vendors", label: "Back to vendors" }}
         title={vendor?.name ?? `Vendor #${vendorId}`}
         description="Trip and shuttle logs, vendor cost and settlements."
-        actions={<VendorPortalAccess vendorId={vendorId} canEdit={canManagePortal} />}
+        actions={
+          <>
+            <Button variant="outline" leftIcon={<Link2 />} disabled={!canEditPayments} onClick={() => setAttachOpen(true)}>
+              Attach shuttle invoice
+            </Button>
+            <VendorPortalAccess vendorId={vendorId} canEdit={canManagePortal} />
+          </>
+        }
       />
 
       <KpiGrid cols={4}>
@@ -226,7 +236,8 @@ function VendorDetailsContent() {
           onRowClick={openSettlement}
           rowActions={(log) => {
             const target = paymentTargetFor(log);
-            const payable = !!target && !isPaidStatus(log.status);
+            // A shuttle vendor with no cost on the invoice has nothing to settle yet: set the cost first.
+            const payable = !!target && !isPaidStatus(log.status) && (log.type !== "SHUTTLE" || Number(log.cost) > 0);
             const advanceOnly = Number(log.cost) <= 0;
             return [
               { label: "View settlement", onSelect: () => openSettlement(log) },
@@ -253,6 +264,7 @@ function VendorDetailsContent() {
       <RecordPaymentDialog target={paymentTarget} open={paymentOpen} onOpenChange={setPaymentOpen} onSubmit={submitPayment} />
       <SettlementDrawer log={settlementLog} open={settlementOpen} onOpenChange={setSettlementOpen} canEditPayments={canEditPayments} onChanged={refresh} />
       {costEdit.dialog}
+      <AttachShuttleInvoiceDialog vendorId={vendorId} open={attachOpen} onOpenChange={setAttachOpen} onDone={refresh} />
     </div>
   );
 }

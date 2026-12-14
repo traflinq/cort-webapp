@@ -19,7 +19,7 @@ export function useVendorCostEdit({ canEdit, onSaved }: { canEdit: boolean; onSa
   const rowAction = (row: VendorLogRow) => ({
     label: "Edit vendor cost",
     icon: <Pencil />,
-    hidden: row.type !== "SHUTTLE" || !row.invoice_id,
+    hidden: row.type !== "SHUTTLE" || !row.invoice_id || !row.vendor_id,
     disabled: !canEdit,
     onSelect: () => {
       setLog(row);
@@ -32,7 +32,7 @@ export function useVendorCostEdit({ canEdit, onSaved }: { canEdit: boolean; onSa
       <DialogContent size="sm" title="Edit vendor cost" description={log ? `Invoice #${log.invoice_id} · ${log.vendor_name || "—"}` : undefined}>
         {log && (
           <CostForm
-            key={String(log.invoice_id)}
+            key={String(log.id)}
             log={log}
             onCancel={() => setOpen(false)}
             onSaved={() => {
@@ -56,7 +56,7 @@ function CostForm({ log, onCancel, onSaved }: { log: VendorLogRow; onCancel: () 
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!log.invoice_id) return;
+    if (!log.invoice_id || !log.vendor_id) return;
     const value = parseFloat(amount);
     if (Number.isNaN(value) || value <= 0) {
       setError("Enter a vendor cost greater than zero.");
@@ -69,7 +69,7 @@ function CostForm({ log, onCancel, onSaved }: { log: VendorLogRow; onCancel: () 
     setSaving(true);
     setError(null);
     try {
-      await apiClient.updateInvoiceVendorCost(log.invoice_id, value);
+      await apiClient.updateInvoiceVendorCost(log.invoice_id, log.vendor_id, value);
       toast.success("Vendor cost updated");
       onSaved();
     } catch (err) {
@@ -83,7 +83,7 @@ function CostForm({ log, onCancel, onSaved }: { log: VendorLogRow; onCancel: () 
     <form onSubmit={submit} className="space-y-4">
       <Field
         label="Vendor cost"
-        hint={paid > 0 ? `Already paid ${formatCurrency(paid)}. Remaining and status update from the payments.` : "What Cort owes the vendor for this invoice."}
+        hint={paid > 0 ? `Already paid ${formatCurrency(paid)}. Remaining and status update from the payments.` : "What Cort owes this vendor for this invoice."}
         required
       >
         <Input type="number" min={paid > 0 ? paid : 0.01} step="0.01" required mono value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus />

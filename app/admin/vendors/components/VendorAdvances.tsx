@@ -3,11 +3,11 @@
 import * as React from "react";
 import { Link2, Plus, Trash2 } from "@/app/components/icons";
 import { toast } from "sonner";
-import { apiClient, type VendorPaymentTransaction } from "../../../lib/services/api-client";
+import { apiClient, type ShuttleInvoiceLinkOption, type VendorPaymentTransaction } from "../../../lib/services/api-client";
 import { useConfirm } from "../../../lib/hooks/useConfirm";
 import { Badge, Button, Card, CardHeader, DataTable, Dialog, DialogContent, Field, IconButton, InlineError, Input, Select, Textarea, type DataTableColumn } from "../../ui";
 import { formatCurrency, formatDateTime } from "../../lib/format";
-import type { VendorLogRow } from "./types";
+import { costedShare, ShuttleInvoicePicker } from "./ShuttleInvoicePicker";
 
 interface VendorAdvancesProps {
   vendorId: number;
@@ -111,7 +111,7 @@ export function VendorAdvances({ vendorId, refreshKey, canEdit, onChanged }: Ven
             </Badge>
           </span>
         }
-        description="Record what you pay a shuttle vendor upfront, then link it to the invoice once it's generated."
+        description="Record what you pay a shuttle vendor upfront, then link it to any Cort shuttle invoice once it's generated."
         actions={
           <Button size="sm" leftIcon={<Plus />} disabled={!canEdit} onClick={() => setRecordOpen(true)}>
             Record advance
@@ -242,59 +242,46 @@ function LinkAdvanceDialog({ vendorId, advances, onOpenChange, onDone }: { vendo
 function LinkAdvanceForm({ vendorId, advances, onCancel, onDone }: { vendorId: number; advances: VendorPaymentTransaction[]; onCancel: () => void; onDone: () => void }) {
   const many = advances.length > 1;
   const advanceAmount = advances.reduce((sum, a) => sum + Number(a.amount), 0);
-  const [invoices, setInvoices] = React.useState<VendorLogRow[] | null>(null);
-  const [invoiceId, setInvoiceId] = React.useState("");
+  const [selected, setSelected] = React.useState<ShuttleInvoiceLinkOption | null>(null);
   const [amount, setAmount] = React.useState(String(advanceAmount));
+  const [vendorCost, setVendorCost] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
   const [submitting, setSubmitting] = React.useState(false);
 
-  React.useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const res = await apiClient.getVendorLogs({ vendor_id: vendorId, page: 1, limit: 200 });
-        const rows = (res.data?.data ?? []) as unknown as VendorLogRow[];
-        if (!cancelled) setInvoices(rows.filter((r) => r.type === "SHUTTLE" && r.invoice_id && Number(r.amount_remaining || 0) > 0));
-      } catch (e) {
-        if (!cancelled) {
-          setInvoices([]);
-          setError(e instanceof Error ? e.message : "Failed to load invoices");
-        }
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [vendorId]);
+  const share = costedShare(selected ?? undefined, vendorId);
+  const needsCost = !!selected && !share;
+  const enteredCost = parseFloat(vendorCost);
+  const room = share ? Number(share.vendor_amount_remaining || 0) : Number.isNaN(enteredCost) ? 0 : enteredCost;
 
-  const selected = invoices?.find((i) => String(i.invoice_id) === invoiceId);
-  const room = Number(selected?.amount_remaining || 0);
-
-  const onSelect = (id: string) => {
-    setInvoiceId(id);
-    const inv = invoices?.find((i) => String(i.invoice_id) === id);
-    if (inv && !many) setAmount(String(Math.min(advanceAmount, Number(inv.amount_remaining || 0))));
+  const onSelect = (inv: ShuttleInvoiceLinkOption | null) => {
+    setSelected(inv);
+    setError(null);
+    const s = costedShare(inv ?? undefined, vendorId);
+    if (inv && !s) setVendorCost(String(advanceAmount));
+    if (inv && !many) setAmount(String(s ? Math.min(advanceAmount, Number(s.vendor_amount_remaining || 0)) : advanceAmount));
   };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!invoiceId) return setError("Choose an invoice.");
+    if (!selected) return setError("Choose an invoice.");
+    if (needsCost && (Number.isNaN(enteredCost) || enteredCost <= 0)) return setError("Enter this vendor's cost on the invoice.");
+    const cost = needsCost ? enteredCost : undefined;
     setSubmitting(true);
     setError(null);
     try {
       if (many) {
         if (advanceAmount > room) {
-          setError(`The selected advances total ${formatCurrency(advanceAmount)}, more than the invoice's remaining ${formatCurrency(room)}. Select fewer advances.`);
+          setError(`The selected advances total ${formatCurrency(advanceAmount)}, more than the ${formatCurrency(room)} owed to this vendor on the invoice.`);
           return;
         }
-        await apiClient.linkVendorAdvancesBulk({ advance_ids: advances.map((a) => a.id), invoice_id: Number(invoiceId) });
+        await apiClient.linkVendorAdvancesBulk({ advance_ids: advances.map((a) => a.id), invoice_id: selected.id, vendor_cost: cost });
         toast.success(`${advances.length} advances linked to invoice`);
       } else {
         const value = parseFloat(amount);
         if (Number.isNaN(value) || value <= 0) return setError("Enter a valid amount greater than zero.");
         if (value > advanceAmount) return setError(`Amount can't exceed the advance of ${formatCurrency(advanceAmount)}.`);
-        if (value > room) return setError(`Amount can't exceed the invoice's remaining ${formatCurrency(room)}.`);
-        await apiClient.linkVendorAdvance(advances[0].id, { invoice_id: Number(invoiceId), amount: value });
+        if (value > room) return setError(`Amount can't exceed the ${formatCurrency(room)} owed to this vendor on the invoice.`);
+        await apiClient.linkVendorAdvance(advances[0].id, { invoice_id: selected.id, amount: value, vendor_cost: cost });
         toast.success("Advance linked to invoice");
       }
       onDone();
@@ -307,15 +294,22 @@ function LinkAdvanceForm({ vendorId, advances, onCancel, onDone }: { vendorId: n
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      <Field label="Invoice" required hint={invoices && invoices.length === 0 ? "No shuttle invoices with a balance for this vendor yet." : undefined}>
-        <Select value={invoiceId} onChange={(e) => onSelect(e.target.value)} placeholder={invoices ? "Select an invoice" : "Loading…"} disabled={!invoices}>
-          {(invoices ?? []).map((i) => (
-            <option key={i.invoice_id} value={i.invoice_id ?? ""}>
-              {`Invoice #${i.invoice_id} · ${i.company ?? i.passenger ?? ""} · ${i.details ?? ""} · remaining ${formatCurrency(Number(i.amount_remaining || 0))}`}
-            </option>
-          ))}
-        </Select>
-      </Field>
+      <ShuttleInvoicePicker
+        vendorId={vendorId}
+        value={selected}
+        onChange={onSelect}
+        // Invoices where this vendor is already fully paid have nothing left to apply to.
+        isAvailable={(i) => {
+          const s = costedShare(i, vendorId);
+          return !s || Number(s.vendor_amount_remaining || 0) > 0;
+        }}
+        hint="Any Cort shuttle invoice, with or without vendors on it."
+      />
+      {needsCost && (
+        <Field label="This vendor's cost on the invoice (PKR)" required hint="This vendor isn't on the invoice yet. Linking adds it with this cost; the advance counts as paid against it.">
+          <Input type="number" min={1} step="0.01" required mono value={vendorCost} onChange={(e) => setVendorCost(e.target.value)} />
+        </Field>
+      )}
       {many ? (
         <ul className="space-y-1 rounded-lg border border-line bg-subtle p-3 text-sm">
           {advances.map((a) => (
@@ -339,10 +333,11 @@ function LinkAdvanceForm({ vendorId, advances, onCancel, onDone }: { vendorId: n
         <Button type="button" variant="outline" onClick={onCancel} disabled={submitting}>
           Cancel
         </Button>
-        <Button type="submit" loading={submitting} disabled={!invoices}>
+        <Button type="submit" loading={submitting} disabled={!selected}>
           {many ? `Link ${advances.length} advances` : "Link advance"}
         </Button>
       </div>
     </form>
   );
 }
+

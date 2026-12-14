@@ -107,10 +107,22 @@ export function useInvoices() {
   const [routeQuantities, setRouteQuantities] = useState<Record<number, string>>({});
   const [routeTripDates, setRouteTripDates] = useState<Record<number, string>>({});
 
-  // Vendor state for shuttle invoice
-  const [isVendorCar, setIsVendorCar] = useState(false);
-  const [selectedVendorId, setSelectedVendorId] = useState<string>("");
-  const [vendorCost, setVendorCost] = useState<string>("");
+  // Supplier vendors for a shuttle invoice: one row per vendor, each with what Cort owes it.
+  const [isVendorCar, setIsVendorCarState] = useState(false);
+  const [vendorRows, setVendorRows] = useState<{ vendorId: string; cost: string }[]>([]);
+  const setIsVendorCar = (on: boolean) => {
+    setIsVendorCarState(on);
+    setVendorRows(on ? [{ vendorId: "", cost: "" }] : []);
+  };
+  const addVendorRow = () => setVendorRows((rows) => [...rows, { vendorId: "", cost: "" }]);
+  const updateVendorRow = (index: number, patch: Partial<{ vendorId: string; cost: string }>) =>
+    setVendorRows((rows) => rows.map((r, i) => (i === index ? { ...r, ...patch } : r)));
+  const removeVendorRow = (index: number) =>
+    setVendorRows((rows) => {
+      const next = rows.filter((_, i) => i !== index);
+      if (next.length === 0) setIsVendorCarState(false);
+      return next;
+    });
   const [allVendors, setAllVendors] = useState<{ id: number; name: string }[]>([]);
   const [vendorsTruncated, setVendorsTruncated] = useState(false);
 
@@ -485,8 +497,12 @@ export function useInvoices() {
       toast.error("Please select a company.");
       return;
     }
-    if (isVendorCar && !selectedVendorId) {
-      toast.error("Please select a vendor.");
+    if (isVendorCar && vendorRows.some((r) => !r.vendorId)) {
+      toast.error("Select a vendor on every vendor row, or remove the empty row.");
+      return;
+    }
+    if (new Set(vendorRows.map((r) => r.vendorId)).size !== vendorRows.length) {
+      toast.error("Each vendor can be added only once.");
       return;
     }
 
@@ -564,8 +580,9 @@ export function useInvoices() {
             : undefined,
         discountType: shuttleDiscountType !== "NONE" ? shuttleDiscountType : undefined,
         discountValue: shuttleDiscountType !== "NONE" && shuttleDiscountValue !== "" ? Number(shuttleDiscountValue) : undefined,
-        vendorId: isVendorCar ? Number(selectedVendorId) : undefined,
-        vendorCost: isVendorCar && vendorCost !== "" ? Number(vendorCost) : undefined,
+        vendors: isVendorCar
+          ? vendorRows.map((r) => ({ vendorId: Number(r.vendorId), vendorCost: r.cost !== "" ? Number(r.cost) : undefined }))
+          : undefined,
         fuelMode,
         selectedFuelPrice: fuelMode === "SELECTED" && selectedFuelPrice !== "" ? Number(selectedFuelPrice) : undefined,
         selectedDieselPrice: fuelMode === "SELECTED" && selectedDieselPrice !== "" ? Number(selectedDieselPrice) : undefined,
@@ -586,7 +603,6 @@ export function useInvoices() {
       setShuttleDiscountType("NONE");
       setShuttleDiscountValue("");
       setIsVendorCar(false);
-      setVendorCost("");
 
       const resetTrips: Record<number, string> = {};
       const resetQuantities: Record<number, string> = {};
@@ -736,7 +752,7 @@ export function useInvoices() {
     shuttleContractFuel, fuelAdjustmentPreview,
     shuttleDiscountType, setShuttleDiscountType, shuttleDiscountValue, setShuttleDiscountValue,
     shuttleRoutes, routeTrips, setRouteTrips, routeQuantities, setRouteQuantities, routeTripDates, setRouteTripDates,
-    isVendorCar, setIsVendorCar, selectedVendorId, setSelectedVendorId, vendorCost, setVendorCost, allVendors, vendorsTruncated,
+    isVendorCar, setIsVendorCar, vendorRows, addVendorRow, updateVendorRow, removeVendorRow, allVendors, vendorsTruncated,
     // edit
     editingInvoice, closeEditModal, editIncludeSst, setEditIncludeSst, editShowStamp, setEditShowStamp, isSavingEdit,
     // settle

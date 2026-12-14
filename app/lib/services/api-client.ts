@@ -42,7 +42,7 @@ import {
     CreateVendorRequest, QueryVendorParams, Vendor, VendorResponse, UpdateVendorRequest,
     CreateVendorContractRequest, QueryVendorContractParams, VendorContract, VendorContractResponse, UpdateVendorContractRequest,
     QueryVendorLogsParams, QueryVendorStatsParams, VendorLogsResponse, VendorStatsResponse, CreateVendorPaymentRequest, VendorPaymentTransaction,
-    UpdateVendorPaymentRequest, CreateVendorAdvanceRequest,
+    UpdateVendorPaymentRequest, CreateVendorAdvanceRequest, ShuttleInvoiceLinkOption,
     // Drivers
     CreateDriverRequest, QueryDriverParams, Driver, DriverResponse, UpdateDriverRequest, UpdateDriverStatusRequest, RideReview,
     // Pricing / Contracts
@@ -763,10 +763,10 @@ class ApiClient {
     }
 
     /** Change what Cort owes the vendor for a shuttle invoice; paid/remaining/status are re-derived server-side. */
-    async updateInvoiceVendorCost(invoiceId: number, vendorCost: number) {
+    async updateInvoiceVendorCost(invoiceId: number, vendorId: number, vendorCost: number) {
         return this.request<{ id: number; vendor_cost: number; vendor_amount_paid: number; vendor_amount_remaining: number; vendor_payment_status: string }>(
             `/vendors/logs/invoice/${invoiceId}`,
-            { method: 'PATCH', body: JSON.stringify({ vendor_cost: vendorCost }) },
+            { method: 'PATCH', body: JSON.stringify({ vendor_id: vendorId, vendor_cost: vendorCost }) },
         );
     }
 
@@ -800,16 +800,27 @@ class ApiClient {
         return this.request<{ id: number }>(`/vendors/advances/${id}`, { method: 'DELETE' });
     }
 
-    async linkVendorAdvancesBulk(data: { advance_ids: number[]; invoice_id: number }): Promise<{ invoice_id: number; linked: number; total: number }> {
+    /** Every non-cancelled Cort shuttle invoice, with the vendors already on each. */
+    async getShuttleInvoiceLinkOptions(): Promise<ShuttleInvoiceLinkOption[]> {
+        return this.request<ShuttleInvoiceLinkOption[]>('/vendors/advances/invoice-options');
+    }
+
+    /** Add a vendor, with what Cort owes it, to a shuttle invoice generated without it. */
+    async attachShuttleInvoice(data: { vendor_id: number; invoice_id: number; vendor_cost: number }) {
+        return this.request<{ invoice_id: number; vendor_id: number }>('/vendors/shuttle-invoices/attach', { method: 'POST', body: JSON.stringify(data) });
+    }
+
+    /** vendor_cost adds the vendor to the invoice when it isn't on it yet. */
+    async linkVendorAdvancesBulk(data: { advance_ids: number[]; invoice_id: number; vendor_cost?: number }): Promise<{ invoice_id: number; linked: number; total: number }> {
         return this.request<{ invoice_id: number; linked: number; total: number }>('/vendors/advances/link-bulk', { method: 'POST', body: JSON.stringify(data) });
     }
 
-    async linkVendorAdvance(id: number, data: { invoice_id: number; amount?: number }): Promise<VendorPaymentTransaction> {
+    async linkVendorAdvance(id: number, data: { invoice_id: number; amount?: number; vendor_cost?: number }): Promise<VendorPaymentTransaction> {
         return this.request<VendorPaymentTransaction>(`/vendors/advances/${id}/link`, { method: 'POST', body: JSON.stringify(data) });
     }
 
-    async getVendorInvoicePaymentHistory(invoiceId: number): Promise<VendorPaymentTransaction[]> {
-        return this.request<VendorPaymentTransaction[]>(`/vendors/payments/invoice/${invoiceId}`);
+    async getVendorInvoicePaymentHistory(invoiceId: number, vendorId?: number): Promise<VendorPaymentTransaction[]> {
+        return this.request<VendorPaymentTransaction[]>(`/vendors/payments/invoice/${invoiceId}${vendorId ? `?vendor_id=${vendorId}` : ''}`);
     }
 
     async updateVendorInvoicePayment(id: number, data: UpdateVendorPaymentRequest): Promise<VendorPaymentTransaction> {
@@ -1466,8 +1477,7 @@ class ApiClient {
             routeTrips?: { routeId: number; tripsCount: number; tripDate?: string; quantity?: number }[];
             discountType?: 'NONE' | 'PERCENTAGE' | 'FLAT';
             discountValue?: number;
-            vendorId?: number;
-            vendorCost?: number;
+            vendors?: { vendorId: number; vendorCost?: number }[];
             fuelMode?: 'CONTRACT' | 'SELECTED' | 'SYSTEM';
             selectedFuelPrice?: number;
             selectedDieselPrice?: number;
