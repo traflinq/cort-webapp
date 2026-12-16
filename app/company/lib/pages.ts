@@ -9,6 +9,7 @@ import {
   MapIcon,
   Receipt,
   Users,
+  Wrench,
   type AppIcon,
 } from "@/app/components/icons";
 import type { CompanyAccess } from "./access";
@@ -67,6 +68,11 @@ export const COMPANY_PAGES: readonly CompanyPage[] = [
     path: "/company/fleet",
     allow: (a) => a.can.poolFleet,
     nav: { labelKey: "nav.poolFleet", icon: Car, group: "operations", trialRank: 1 },
+  },
+  {
+    path: "/company/maintenance",
+    allow: (a) => a.can.maintenance,
+    nav: { labelKey: "nav.maintenance", icon: Wrench, group: "operations" },
   },
   {
     path: "/company/analytics",

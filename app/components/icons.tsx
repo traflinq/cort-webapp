@@ -99,6 +99,7 @@ import {
   MinusSignIcon,
   Money04Icon,
   Moon02Icon,
+  Motorbike02Icon,
   MoreHorizontalIcon,
   Navigation03Icon,
   Notification01Icon,
@@ -287,6 +288,7 @@ export const Menu = /* @__PURE__ */ createIcon(Menu01Icon, "Menu");
 export const MessageSquare = /* @__PURE__ */ createIcon(Message01Icon, "MessageSquare");
 export const Minimize2 = /* @__PURE__ */ createIcon(ArrowShrink02Icon, "Minimize2");
 export const Minus = /* @__PURE__ */ createIcon(MinusSignIcon, "Minus");
+export const Motorbike = /* @__PURE__ */ createIcon(Motorbike02Icon, "Motorbike");
 export const Moon = /* @__PURE__ */ createIcon(Moon02Icon, "Moon");
 export const MoreHorizontal = /* @__PURE__ */ createIcon(MoreHorizontalIcon, "MoreHorizontal");
 export const Navigation = /* @__PURE__ */ createIcon(Navigation03Icon, "Navigation");

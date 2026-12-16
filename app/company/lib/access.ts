@@ -39,6 +39,8 @@ export interface CompanyAccess {
     analytics: boolean;
     aiInsights: boolean;
     invoicing: boolean;
+    /** Vehicle maintenance page (sample data until odometer feeds exist). */
+    maintenance: boolean;
   };
 }
 
@@ -67,6 +69,7 @@ export function buildAccess(input: AccessInput): CompanyAccess {
       poolFleet: selfManageChauffeur || selfManageShuttle,
       analytics: !trial && (shuttle || chauffeur),
       aiInsights: has("ai_insights"),
+      maintenance: !trial && has("vehicle_maintenance"),
       invoicing:
         !trial &&
         !HIDE_INVOICING_COMPANY_IDS.has(input.companyId) &&
