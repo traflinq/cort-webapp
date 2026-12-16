@@ -123,3 +123,29 @@ export function worstStatus(states: readonly ServiceState[]): ServiceStatus {
 export function compareAlerts(a: ServiceState, b: ServiceState): number {
   return STATUS_RANK[a.status] - STATUS_RANK[b.status] || a.remainingKm / a.intervalKm - b.remainingKm / b.intervalKm;
 }
+
+/** Translation key (under `company.maintenance`) for a service's name; tyres are rotated on cars and checked on bikes. */
+export function serviceLabelKey(kind: VehicleKind, service: ServiceKey): string {
+  if (service === "tyres") return kind === "car" ? "services.tyresCar" : "services.tyresBike";
+  return `services.${service}`;
+}
+
+export interface VehicleServiceStates {
+  vehicle: DemoVehicle;
+  services: ServiceState[];
+  status: ServiceStatus;
+}
+
+/** Every vehicle with the state of each service. `isDone` marks services just logged, which restart from zero km. */
+export function fleetServiceStates(isDone: (vehicleId: string, service: ServiceKey) => boolean = () => false): VehicleServiceStates[] {
+  return DEMO_FLEET.map((vehicle) => {
+    const services = SERVICE_KEYS.map((s) => serviceState(vehicle, s, isDone(vehicle.id, s) ? 0 : undefined));
+    return { vehicle, services, status: worstStatus(services) };
+  });
+}
+
+/** Overdue and due-soon services across the fleet, most urgent first. */
+export function maintenanceAlerts(fleet: readonly VehicleServiceStates[] = fleetServiceStates()) {
+  const all = fleet.flatMap((v) => v.services).sort(compareAlerts);
+  return { overdue: all.filter((s) => s.status === "overdue"), dueSoon: all.filter((s) => s.status === "dueSoon") };
+}

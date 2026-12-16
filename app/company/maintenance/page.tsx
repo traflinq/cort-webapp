@@ -9,12 +9,12 @@ import { cn } from "@/lib/utils";
 import { Card, SectionTitle } from "../components/Card";
 import { PageHeader, TableEmptyState, TABLE_CARD_CLASS, TABLE_CELL_CLASS, TABLE_HEADER_CELL_CLASS, TABLE_TOP_BAR_CLASS } from "../components/PageLayout";
 import {
-  compareAlerts,
   DEMO_FLEET,
+  fleetServiceStates,
+  maintenanceAlerts,
   SERVICE_INTERVALS_KM,
   SERVICE_KEYS,
-  serviceState,
-  worstStatus,
+  serviceLabelKey,
   type DemoVehicle,
   type ServiceKey,
   type ServiceState,
@@ -51,28 +51,16 @@ export default function CompanyMaintenancePage() {
   const [statusFilter, setStatusFilter] = useState<"all" | ServiceStatus>("all");
   const [search, setSearch] = useState("");
 
-  const serviceLabel = (kind: VehicleKind, service: ServiceKey) =>
-    service === "tyres" ? t(kind === "car" ? "services.tyresCar" : "services.tyresBike") : t(`services.${service}`);
+  const serviceLabel = (kind: VehicleKind, service: ServiceKey) => t(serviceLabelKey(kind, service));
 
-  const fleet = useMemo(
-    () =>
-      DEMO_FLEET.map((vehicle) => {
-        const services = SERVICE_KEYS.map((s) => serviceState(vehicle, s, done.has(doneKey(vehicle.id, s)) ? 0 : undefined));
-        return { vehicle, services, status: worstStatus(services) };
-      }),
-    [done],
-  );
-
+  const fleet = useMemo(() => fleetServiceStates((vehicleId, s) => done.has(doneKey(vehicleId, s))), [done]);
   const allServices = useMemo(() => fleet.flatMap((v) => v.services), [fleet]);
-  const overdue = allServices.filter((s) => s.status === "overdue");
-  const dueSoon = allServices.filter((s) => s.status === "dueSoon");
+  const { overdue, dueSoon } = useMemo(() => maintenanceAlerts(fleet), [fleet]);
   const onSchedulePct = Math.round(((allServices.length - overdue.length) / allServices.length) * 100);
   const carCount = DEMO_FLEET.filter((v) => v.kind === "car").length;
   const bikeCount = DEMO_FLEET.length - carCount;
 
-  const alerts = allServices
-    .filter((s) => s.status !== "ok" && (alertKind === "all" || s.vehicle.kind === alertKind))
-    .sort(compareAlerts);
+  const alerts = [...overdue, ...dueSoon].filter((s) => alertKind === "all" || s.vehicle.kind === alertKind);
 
   const recentlyServiced = [...allServices].sort((a, b) => a.sinceKm / a.vehicle.avgDailyKm - b.sinceKm / b.vehicle.avgDailyKm).slice(0, 6);
 

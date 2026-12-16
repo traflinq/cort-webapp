@@ -2016,7 +2016,11 @@
         "outstandingDetail": "{overdue} متأخرة · {pending} قيد الانتظار",
         "leakage": "فرص توفير عالية الأولوية للمراجعة: {count}",
         "leakageDetail": "حتى {amount} شهرياً إجمالاً",
-        "upcoming": "حجوزات قادمة: {count}"
+        "upcoming": "حجوزات قادمة: {count}",
+        "maintenanceOverdue": "{count, plural, one {خدمة صيانة متأخرة واحدة} other {# خدمات صيانة متأخرة}}",
+        "maintenanceDueSoon": "{count, plural, one {خدمة صيانة واحدة مستحقة قريبًا} other {# خدمات صيانة مستحقة قريبًا}}",
+        "maintenanceItem": "{service} {plate} ({km})",
+        "maintenanceMore": "+{count} أخرى"
       },
       "delta": {
         "up": "ارتفاع",

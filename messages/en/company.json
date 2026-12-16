@@ -2016,7 +2016,11 @@
         "outstandingDetail": "{overdue} overdue · {pending} pending",
         "leakage": "{count, plural, one {# high-priority saving to review} other {# high-priority savings to review}}",
         "leakageDetail": "Up to {amount} a month in total",
-        "upcoming": "{count, plural, one {# upcoming booking} other {# upcoming bookings}}"
+        "upcoming": "{count, plural, one {# upcoming booking} other {# upcoming bookings}}",
+        "maintenanceOverdue": "{count, plural, one {# vehicle service overdue} other {# vehicle services overdue}}",
+        "maintenanceDueSoon": "{count, plural, one {# vehicle service due soon} other {# vehicle services due soon}}",
+        "maintenanceItem": "{service} {plate} ({km})",
+        "maintenanceMore": "+{count} more"
       },
       "delta": {
         "up": "Up",
