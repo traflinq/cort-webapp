@@ -2020,7 +2020,9 @@
         "maintenanceOverdue": "{count, plural, one {خدمة صيانة متأخرة واحدة} other {# خدمات صيانة متأخرة}}",
         "maintenanceDueSoon": "{count, plural, one {خدمة صيانة واحدة مستحقة قريبًا} other {# خدمات صيانة مستحقة قريبًا}}",
         "maintenanceItem": "{service} {plate} ({km})",
-        "maintenanceMore": "+{count} أخرى"
+        "maintenanceMore": "+{count} أخرى",
+        "replacement": "{count, plural, one {مركبة واحدة مستحقة للاستبدال} other {# مركبات مستحقة للاستبدال}}",
+        "replacementItem": "{model} {plate} ({age})"
       },
       "delta": {
         "up": "ارتفاع",
@@ -2196,7 +2198,9 @@
         "vehicles": "المركبات المتابَعة",
         "vehiclesHint": "{cars} سيارة · {bikes} دراجة نارية",
         "onSchedule": "ضمن الجدول",
-        "onScheduleHint": "خدمات غير متأخرة"
+        "onScheduleHint": "خدمات غير متأخرة",
+        "replacement": "مستحقة للاستبدال",
+        "replacementHint": "{count, plural, =0 {لا توجد مركبات تبلغ 5 سنوات العام القادم} one {مركبة أخرى العام القادم} other {# مركبات أخرى العام القادم}}"
       },
       "filters": {
         "all": "الكل",
@@ -2227,7 +2231,20 @@
         "search": "ابحث بالرقم أو الطراز أو السائق",
         "vehicle": "المركبة",
         "odometer": "العداد",
-        "empty": "لا توجد مركبات تطابق هذه التصفية."
+        "empty": "لا توجد مركبات تطابق هذه التصفية.",
+        "age": "العمر",
+        "ageLimit": "الاستبدال عند {count}",
+        "replaceYear": "استبدال {year}",
+        "ageShort": "{count} سنوات"
+      },
+      "age": {
+        "title": "عمر المركبات",
+        "subtitle": "تُستبدل السيارات بعد {car} سنوات والدراجات النارية بعد {bike} سنوات، بدءًا من سنة الطراز.",
+        "years": "{count, plural, one {عمرها سنة واحدة} other {عمرها # سنوات}}",
+        "pastLimit": "{years, plural, one {استبدال الآن · تجاوزت الحد بسنة} other {استبدال الآن · تجاوزت الحد بـ # سنوات}}",
+        "replaceThisYear": "استبدال هذا العام",
+        "replaceIn": "استبدال في {year}",
+        "empty": "لا توجد مركبة قريبة من عمر الاستبدال."
       }
     }
   }

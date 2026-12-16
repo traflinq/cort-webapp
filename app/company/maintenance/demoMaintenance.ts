@@ -130,17 +130,39 @@ export function serviceLabelKey(kind: VehicleKind, service: ServiceKey): string 
   return `services.${service}`;
 }
 
+/** A vehicle is due for replacement once it is this many years past its model year. */
+export const REPLACEMENT_AGE_YEARS: Record<VehicleKind, number> = { car: 5, bike: 5 };
+
+export interface AgeState {
+  vehicle: DemoVehicle;
+  ageYears: number;
+  limitYears: number;
+  /** overdue = at or past the replacement age; dueSoon = reaches it next year. */
+  status: ServiceStatus;
+  /** The year the vehicle reaches the replacement age. */
+  replaceYear: number;
+}
+
+export function vehicleAge(vehicle: DemoVehicle, currentYear = new Date().getFullYear()): AgeState {
+  const limitYears = REPLACEMENT_AGE_YEARS[vehicle.kind];
+  const ageYears = currentYear - vehicle.year;
+  const status: ServiceStatus = ageYears >= limitYears ? "overdue" : ageYears === limitYears - 1 ? "dueSoon" : "ok";
+  return { vehicle, ageYears, limitYears, status, replaceYear: vehicle.year + limitYears };
+}
+
 export interface VehicleServiceStates {
   vehicle: DemoVehicle;
   services: ServiceState[];
+  /** Worst service status; the vehicle's age is reported separately in `age`. */
   status: ServiceStatus;
+  age: AgeState;
 }
 
 /** Every vehicle with the state of each service. `isDone` marks services just logged, which restart from zero km. */
 export function fleetServiceStates(isDone: (vehicleId: string, service: ServiceKey) => boolean = () => false): VehicleServiceStates[] {
   return DEMO_FLEET.map((vehicle) => {
     const services = SERVICE_KEYS.map((s) => serviceState(vehicle, s, isDone(vehicle.id, s) ? 0 : undefined));
-    return { vehicle, services, status: worstStatus(services) };
+    return { vehicle, services, status: worstStatus(services), age: vehicleAge(vehicle) };
   });
 }
 
@@ -148,4 +170,10 @@ export function fleetServiceStates(isDone: (vehicleId: string, service: ServiceK
 export function maintenanceAlerts(fleet: readonly VehicleServiceStates[] = fleetServiceStates()) {
   const all = fleet.flatMap((v) => v.services).sort(compareAlerts);
   return { overdue: all.filter((s) => s.status === "overdue"), dueSoon: all.filter((s) => s.status === "dueSoon") };
+}
+
+/** Vehicles at or past the replacement age (oldest first), and those reaching it next year. */
+export function ageAlerts(fleet: readonly VehicleServiceStates[] = fleetServiceStates()) {
+  const byAge = fleet.map((v) => v.age).sort((a, b) => b.ageYears - a.ageYears);
+  return { replaceNow: byAge.filter((a) => a.status === "overdue"), replaceNextYear: byAge.filter((a) => a.status === "dueSoon") };
 }
