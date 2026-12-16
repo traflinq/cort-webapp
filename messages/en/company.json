@@ -2020,7 +2020,9 @@
         "maintenanceOverdue": "{count, plural, one {# vehicle service overdue} other {# vehicle services overdue}}",
         "maintenanceDueSoon": "{count, plural, one {# vehicle service due soon} other {# vehicle services due soon}}",
         "maintenanceItem": "{service} {plate} ({km})",
-        "maintenanceMore": "+{count} more"
+        "maintenanceMore": "+{count} more",
+        "replacement": "{count, plural, one {# vehicle due for replacement} other {# vehicles due for replacement}}",
+        "replacementItem": "{model} {plate} ({age})"
       },
       "delta": {
         "up": "Up",
@@ -2196,7 +2198,9 @@
         "vehicles": "Vehicles tracked",
         "vehiclesHint": "{cars} cars · {bikes} bikes",
         "onSchedule": "On schedule",
-        "onScheduleHint": "Services not overdue"
+        "onScheduleHint": "Services not overdue",
+        "replacement": "Due for replacement",
+        "replacementHint": "{count, plural, =0 {None turn 5 next year} one {# more next year} other {# more next year}}"
       },
       "filters": {
         "all": "All",
@@ -2227,7 +2231,20 @@
         "search": "Search plate, model, driver",
         "vehicle": "Vehicle",
         "odometer": "Odometer",
-        "empty": "No vehicles match these filters."
+        "empty": "No vehicles match these filters.",
+        "age": "Age",
+        "ageLimit": "Replace at {count}",
+        "replaceYear": "Replace {year}",
+        "ageShort": "{count} yrs"
+      },
+      "age": {
+        "title": "Vehicle age",
+        "subtitle": "Replace cars after {car} years and bikes after {bike} years, counted from the model year.",
+        "years": "{count, plural, one {# year old} other {# years old}}",
+        "pastLimit": "{years, plural, one {Replace now · # year past limit} other {Replace now · # years past limit}}",
+        "replaceThisYear": "Replace this year",
+        "replaceIn": "Replace in {year}",
+        "empty": "No vehicle is near its replacement age."
       }
     }
   }

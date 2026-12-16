@@ -26,7 +26,7 @@ import { Delta } from "./components/overview/Delta";
 import { SpendBudgetCard } from "./components/overview/SpendBudgetCard";
 import { AttentionList, type AttentionItem } from "./components/overview/AttentionList";
 import { SavingsOpportunities } from "./components/overview/SavingsOpportunities";
-import { maintenanceAlerts, serviceLabelKey, type ServiceState } from "./maintenance/demoMaintenance";
+import { ageAlerts, maintenanceAlerts, serviceLabelKey, type ServiceState } from "./maintenance/demoMaintenance";
 import { AdoptionCard, DepartmentsCard, ShuttleSummaryCard } from "./components/overview/UsageCards";
 import { ChauffeurActivityCard } from "./components/overview/ChauffeurActivityCard";
 import { ActivityTrendCard, WeekdayDemandCard } from "./components/overview/TrendCharts";
@@ -213,6 +213,21 @@ export default function CompanyDashboardPage() {
         icon: "maintenance",
         title: t("attention.maintenanceOverdue", { count: overdueServices.length }),
         detail: worst(overdueServices),
+        href: companyPath("/company/maintenance"),
+      });
+    }
+    const { replaceNow } = ageAlerts();
+    if (replaceNow.length > 0) {
+      const named = replaceNow
+        .slice(0, 2)
+        .map((a) => t("attention.replacementItem", { model: a.vehicle.model, plate: a.vehicle.plate, age: tMaint("age.years", { count: a.ageYears }) }))
+        .join(" · ");
+      attention.push({
+        key: "maintenance-replacement",
+        tone: "danger",
+        icon: "maintenance",
+        title: t("attention.replacement", { count: replaceNow.length }),
+        detail: replaceNow.length > 2 ? `${named} · ${t("attention.maintenanceMore", { count: replaceNow.length - 2 })}` : named,
         href: companyPath("/company/maintenance"),
       });
     }

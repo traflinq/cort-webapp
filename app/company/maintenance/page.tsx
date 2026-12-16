@@ -3,18 +3,21 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { AlertTriangle, Car, CheckCircle2, Clock, Motorbike, Wrench } from "@/app/components/icons";
+import { AlertTriangle, CalendarClock, Car, CheckCircle2, Clock, Motorbike, Wrench } from "@/app/components/icons";
 import { Badge, Button, KpiCard, KpiGrid, SearchInput, Select, Tabs, TabsList, TabsTrigger, type BadgeTone } from "@/app/admin/ui";
 import { cn } from "@/lib/utils";
 import { Card, SectionTitle } from "../components/Card";
 import { PageHeader, TableEmptyState, TABLE_CARD_CLASS, TABLE_CELL_CLASS, TABLE_HEADER_CELL_CLASS, TABLE_TOP_BAR_CLASS } from "../components/PageLayout";
 import {
+  ageAlerts,
   DEMO_FLEET,
+  REPLACEMENT_AGE_YEARS,
   fleetServiceStates,
   maintenanceAlerts,
   SERVICE_INTERVALS_KM,
   SERVICE_KEYS,
   serviceLabelKey,
+  type AgeState,
   type DemoVehicle,
   type ServiceKey,
   type ServiceState,
@@ -56,6 +59,8 @@ export default function CompanyMaintenancePage() {
   const fleet = useMemo(() => fleetServiceStates((vehicleId, s) => done.has(doneKey(vehicleId, s))), [done]);
   const allServices = useMemo(() => fleet.flatMap((v) => v.services), [fleet]);
   const { overdue, dueSoon } = useMemo(() => maintenanceAlerts(fleet), [fleet]);
+  const { replaceNow, replaceNextYear } = useMemo(() => ageAlerts(fleet), [fleet]);
+  const ageList = [...replaceNow, ...replaceNextYear];
   const onSchedulePct = Math.round(((allServices.length - overdue.length) / allServices.length) * 100);
   const carCount = DEMO_FLEET.filter((v) => v.kind === "car").length;
   const bikeCount = DEMO_FLEET.length - carCount;
@@ -79,6 +84,12 @@ export default function CompanyMaintenancePage() {
 
   const dueText = (s: ServiceState) =>
     s.status === "overdue" ? t("overdueBy", { km: km(s.remainingKm) }) : t("dueIn", { km: km(s.remainingKm) });
+  const ageAction = (a: AgeState) =>
+    a.ageYears > a.limitYears
+      ? t("age.pastLimit", { years: a.ageYears - a.limitYears })
+      : a.status === "overdue"
+        ? t("age.replaceThisYear")
+        : t("age.replaceIn", { year: a.replaceYear });
   const daysText = (s: ServiceState) =>
     s.days < 0 ? t("daysLate", { count: Math.abs(s.days) }) : s.days === 0 ? t("dueToday") : t("daysLeft", { count: s.days });
 
@@ -86,9 +97,16 @@ export default function CompanyMaintenancePage() {
     <div className="space-y-6">
       <PageHeader title={t("title")} description={t("description")} />
 
-      <KpiGrid cols={4}>
+      <KpiGrid cols={5}>
         <KpiCard label={t("kpi.overdue")} value={overdue.length} icon={<AlertTriangle />} tone="danger" emphasis={overdue.length ? "danger" : "none"} hint={t("kpi.overdueHint")} />
         <KpiCard label={t("kpi.dueSoon")} value={dueSoon.length} icon={<Clock />} tone="warning" hint={t("kpi.dueSoonHint")} />
+        <KpiCard
+          label={t("kpi.replacement")}
+          value={replaceNow.length}
+          icon={<CalendarClock />}
+          tone="danger"
+          hint={t("kpi.replacementHint", { count: replaceNextYear.length })}
+        />
         <KpiCard label={t("kpi.vehicles")} value={DEMO_FLEET.length} icon={<Wrench />} tone="brand" hint={t("kpi.vehiclesHint", { cars: carCount, bikes: bikeCount })} />
         <KpiCard label={t("kpi.onSchedule")} value={`${onSchedulePct}%`} icon={<CheckCircle2 />} tone="success" hint={t("kpi.onScheduleHint")} />
       </KpiGrid>
@@ -197,6 +215,41 @@ export default function CompanyMaintenancePage() {
       </div>
 
       <Card className={TABLE_CARD_CLASS}>
+        <div className={TABLE_TOP_BAR_CLASS}>
+          <h2 className="text-sm font-semibold text-fg">{t("age.title")}</h2>
+          <p className="text-xs text-fg-muted">
+            {t("age.subtitle", { car: REPLACEMENT_AGE_YEARS.car, bike: REPLACEMENT_AGE_YEARS.bike })}
+          </p>
+        </div>
+        {ageList.length === 0 ? (
+          <p className="px-4 py-8 text-center text-sm text-fg-muted sm:px-5">{t("age.empty")}</p>
+        ) : (
+          <ul className="grid grid-cols-1 divide-y divide-line lg:grid-cols-2 lg:divide-y-0">
+            {ageList.map((a) => (
+              <li key={a.vehicle.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-line px-4 py-3 sm:px-5 lg:border-b lg:odd:border-e">
+                <KindIcon kind={a.vehicle.kind} className={a.status === "overdue" ? "bg-danger-soft text-danger-ink" : "bg-warning-soft text-warning-ink"} />
+                <div className="min-w-[12rem] flex-1">
+                  <p className="truncate text-sm font-medium text-fg">
+                    {a.vehicle.model} {a.vehicle.year}
+                    <span className="font-normal text-fg-muted"> · {a.vehicle.plate}</span>
+                  </p>
+                  <p className="truncate text-xs text-fg-muted">
+                    {a.vehicle.assignee} · {a.vehicle.city} · {t("odometer", { km: km(a.vehicle.odometerKm) })}
+                  </p>
+                </div>
+                <div className="flex w-full items-center justify-between gap-2 ps-12 sm:w-auto sm:flex-col sm:items-end sm:gap-1 sm:ps-0 sm:text-end">
+                  <Badge tone={STATUS_TONE[a.status]} size="sm" dot>
+                    {t("age.years", { count: a.ageYears })}
+                  </Badge>
+                  <span className="text-xs text-fg-muted">{ageAction(a)}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+
+      <Card className={TABLE_CARD_CLASS}>
         <div className={cn(TABLE_TOP_BAR_CLASS, "flex flex-wrap items-center gap-3")}>
           <Tabs value={fleetKind} onValueChange={(v) => setFleetKind(v as VehicleKind)}>
             <TabsList>
@@ -226,7 +279,11 @@ export default function CompanyMaintenancePage() {
             <thead>
               <tr className="border-b border-line">
                 <th className={cn(TABLE_HEADER_CELL_CLASS, "text-start")}>{t("fleet.vehicle")}</th>
-                <th className={cn(TABLE_HEADER_CELL_CLASS, "text-end")}>{t("fleet.odometer")}</th>
+                <th className={cn(TABLE_HEADER_CELL_CLASS, "px-3 text-end")}>{t("fleet.odometer")}</th>
+                <th className={cn(TABLE_HEADER_CELL_CLASS, "px-3 text-start")}>
+                  {t("fleet.age")}
+                  <span className="block font-normal">{t("fleet.ageLimit", { count: REPLACEMENT_AGE_YEARS[fleetKind] })}</span>
+                </th>
                 {SERVICE_KEYS.map((s) => (
                   <th key={s} className={cn(TABLE_HEADER_CELL_CLASS, "px-3 text-start")}>
                     {serviceLabel(fleetKind, s)}
@@ -239,15 +296,18 @@ export default function CompanyMaintenancePage() {
               {fleetRows.length === 0 ? (
                 <TableEmptyState message={t("fleet.empty")} />
               ) : (
-                fleetRows.map(({ vehicle, services, status }) => (
+                fleetRows.map(({ vehicle, services, status, age }) => (
                   <tr key={vehicle.id} className="hover:bg-subtle/60">
                     <td className={TABLE_CELL_CLASS}>
                       <VehicleCell vehicle={vehicle} badge={<Badge tone={STATUS_TONE[status]} size="sm" dot>{t(`status.${status}`)}</Badge>} />
                     </td>
-                    <td className={cn(TABLE_CELL_CLASS, "whitespace-nowrap text-end text-fg-secondary")}>{km(vehicle.odometerKm)}</td>
+                    <td className={cn(TABLE_CELL_CLASS, "whitespace-nowrap px-3 text-end text-fg-secondary")}>{km(vehicle.odometerKm)}</td>
+                    <td className={cn(TABLE_CELL_CLASS, "whitespace-nowrap px-3")} title={t("fleet.replaceYear", { year: age.replaceYear })}>
+                      <span className={cn("text-xs font-medium", STATUS_TEXT[age.status])}>{t("fleet.ageShort", { count: age.ageYears })}</span>
+                    </td>
                     {services.map((s) => (
                       <td key={s.service} className={cn(TABLE_CELL_CLASS, "px-3")}>
-                        <div className="min-w-[6.5rem]">
+                        <div className="min-w-[6rem]">
                           <p className={cn("text-xs font-medium", STATUS_TEXT[s.status])}>
                             {s.status === "overdue" ? t("over", { km: km(s.remainingKm) }) : t("left", { km: km(s.remainingKm) })}
                           </p>
