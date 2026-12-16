@@ -59,6 +59,8 @@ export interface QueryVehicleParams {
     ownership?: OwnershipType;
     show_all?: boolean;
     vendor_id?: number;
+    /** Available list only: what is free during this booking's time window. */
+    for_booking_id?: number;
 }
 
 export interface Vehicle {

@@ -621,6 +621,7 @@ class ApiClient {
         if (params.search) query.append('search', params.search);
         if (params.category) query.append('category', params.category);
         if (params.ownership) query.append('ownership', params.ownership);
+        if (params.for_booking_id) query.append('for_booking_id', params.for_booking_id.toString());
 
         const queryString = query.toString();
         const endpoint = `/vehicles/available${queryString ? `?${queryString}` : ''}`;
@@ -873,6 +874,7 @@ class ApiClient {
         if (params.search) query.append('search', params.search);
         if (params.company_id) query.append('company_id', params.company_id.toString());
         if (params.driver_type) query.append('driver_type', params.driver_type.toString());
+        if (params.for_booking_id) query.append('for_booking_id', params.for_booking_id.toString());
         const queryString = query.toString();
         const endpoint = `/drivers/available${queryString ? `?${queryString}` : ''}`;
 
