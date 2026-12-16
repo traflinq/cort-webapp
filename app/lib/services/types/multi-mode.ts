@@ -19,7 +19,8 @@ export type CompanyFeatureKey =
     | 'shuttle_cort_managed'
     | 'tracker_api_integration'
     | 'tracking_via_app'
-    | 'ai_insights';
+    | 'ai_insights'
+    | 'vehicle_maintenance';
 
 export interface CompanyFeature {
     id: number;

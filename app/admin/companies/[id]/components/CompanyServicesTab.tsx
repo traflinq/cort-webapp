@@ -238,6 +238,7 @@ export function CompanyServicesTab({ detail: d }: Props) {
   const trackerEnabled = feat("tracker_api_integration");
   const appEnabled = feat("tracking_via_app");
   const aiEnabled = feat("ai_insights");
+  const maintenanceEnabled = feat("vehicle_maintenance");
 
   const summary: { label: string; tone: BadgeTone }[] = [];
   const cvCount = d.companyVendorLinks.filter((l) => l.serves_chauffeur && l.is_active).length;
@@ -353,6 +354,14 @@ export function CompanyServicesTab({ detail: d }: Props) {
           checked={aiEnabled}
           onChange={() => d.toggleFeature("ai_insights", !aiEnabled)}
           pending={d.isTogglePending("feature:ai_insights")}
+          disabled={!d.canUpdate}
+        />
+        <ModeRow
+          title="Vehicle maintenance"
+          description="Service schedule and due/overdue alerts for cars and bikes (sample data for now)"
+          checked={maintenanceEnabled}
+          onChange={() => d.toggleFeature("vehicle_maintenance", !maintenanceEnabled)}
+          pending={d.isTogglePending("feature:vehicle_maintenance")}
           disabled={!d.canUpdate}
         />
       </Card>

@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { AlertTriangle, CalendarClock, ChevronRight, CircleCheck, FileWarning, TrendingDown, UserX } from "@/app/components/icons";
+import { AlertTriangle, CalendarClock, ChevronRight, CircleCheck, FileWarning, TrendingDown, UserX, Wrench } from "@/app/components/icons";
 import { focusRingInset, CardHeading } from "@/app/admin/ui";
 import { cn } from "@/lib/utils";
 import { Card } from "../Card";
@@ -11,14 +11,14 @@ import { Card } from "../Card";
 export interface AttentionItem {
   key: string;
   tone: "danger" | "warning" | "neutral";
-  icon: "unassigned" | "invoice" | "leakage" | "upcoming";
+  icon: "unassigned" | "invoice" | "leakage" | "upcoming" | "maintenance";
   title: string;
   detail?: ReactNode;
   /** Where the item gets resolved. Without one the row is informational and not clickable. */
   href?: string;
 }
 
-const ICONS = { unassigned: UserX, invoice: FileWarning, leakage: TrendingDown, upcoming: CalendarClock };
+const ICONS = { unassigned: UserX, invoice: FileWarning, leakage: TrendingDown, upcoming: CalendarClock, maintenance: Wrench };
 const TONE = {
   danger: "bg-danger-soft text-danger-ink",
   warning: "bg-warning-soft text-warning-ink",

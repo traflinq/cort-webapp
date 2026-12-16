@@ -26,6 +26,7 @@ import { Delta } from "./components/overview/Delta";
 import { SpendBudgetCard } from "./components/overview/SpendBudgetCard";
 import { AttentionList, type AttentionItem } from "./components/overview/AttentionList";
 import { SavingsOpportunities } from "./components/overview/SavingsOpportunities";
+import { maintenanceAlerts, serviceLabelKey, type ServiceState } from "./maintenance/demoMaintenance";
 import { AdoptionCard, DepartmentsCard, ShuttleSummaryCard } from "./components/overview/UsageCards";
 import { ChauffeurActivityCard } from "./components/overview/ChauffeurActivityCard";
 import { ActivityTrendCard, WeekdayDemandCard } from "./components/overview/TrendCharts";
@@ -60,6 +61,7 @@ export default function CompanyDashboardPage() {
   const stats = useAppSelector(selectDashboardStats);
   const status = useAppSelector(selectDashboardStatus);
   const t = useTranslations("company.overview");
+  const tMaint = useTranslations("company.maintenance");
   const tErrors = useTranslations("common.errors");
   const tCommon = useTranslations("common");
   const f = useOverviewFormat();
@@ -186,6 +188,44 @@ export default function CompanyDashboardPage() {
       detail: leakage.totalPotentialSavingPkr > 0 ? t("attention.leakageDetail", { amount: f.money(leakage.totalPotentialSavingPkr) }) : undefined,
       href: "#savings",
     });
+  }
+  if (access.can.maintenance) {
+    const { overdue: overdueServices, dueSoon: dueSoonServices } = maintenanceAlerts();
+    const km = (n: number) => tMaint("km", { value: Math.abs(n).toLocaleString(f.locale) });
+    // Names the most urgent few so the row says which vehicles, not just how many.
+    const worst = (list: ServiceState[]) => {
+      const named = list
+        .slice(0, 2)
+        .map((s) =>
+          t("attention.maintenanceItem", {
+            service: tMaint(serviceLabelKey(s.vehicle.kind, s.service)),
+            plate: s.vehicle.plate,
+            km: s.status === "overdue" ? tMaint("over", { km: km(s.remainingKm) }) : tMaint("left", { km: km(s.remainingKm) }),
+          }),
+        )
+        .join(" · ");
+      return list.length > 2 ? `${named} · ${t("attention.maintenanceMore", { count: list.length - 2 })}` : named;
+    };
+    if (overdueServices.length > 0) {
+      attention.push({
+        key: "maintenance-overdue",
+        tone: "danger",
+        icon: "maintenance",
+        title: t("attention.maintenanceOverdue", { count: overdueServices.length }),
+        detail: worst(overdueServices),
+        href: companyPath("/company/maintenance"),
+      });
+    }
+    if (dueSoonServices.length > 0) {
+      attention.push({
+        key: "maintenance-due",
+        tone: "warning",
+        icon: "maintenance",
+        title: t("attention.maintenanceDueSoon", { count: dueSoonServices.length }),
+        detail: worst(dueSoonServices),
+        href: companyPath("/company/maintenance"),
+      });
+    }
   }
   if (upcoming > 0) {
     attention.push({

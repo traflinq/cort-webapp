@@ -20,7 +20,8 @@
       "analytics": "Analytics",
       "fleetAnalytics": "Fleet Analytics",
       "savings": "Savings",
-      "invoices": "Invoices"
+      "invoices": "Invoices",
+      "maintenance": "Maintenance"
     },
     "shell": {
       "signOut": "Sign out",
@@ -2015,7 +2016,11 @@
         "outstandingDetail": "{overdue} overdue · {pending} pending",
         "leakage": "{count, plural, one {# high-priority saving to review} other {# high-priority savings to review}}",
         "leakageDetail": "Up to {amount} a month in total",
-        "upcoming": "{count, plural, one {# upcoming booking} other {# upcoming bookings}}"
+        "upcoming": "{count, plural, one {# upcoming booking} other {# upcoming bookings}}",
+        "maintenanceOverdue": "{count, plural, one {# vehicle service overdue} other {# vehicle services overdue}}",
+        "maintenanceDueSoon": "{count, plural, one {# vehicle service due soon} other {# vehicle services due soon}}",
+        "maintenanceItem": "{service} {plate} ({km})",
+        "maintenanceMore": "+{count} more"
       },
       "delta": {
         "up": "Up",
@@ -2153,6 +2158,77 @@
       "hoursMinutes": "{h} h {m} min",
       "pickup": "Pickup",
       "dropoff": "Drop-off"
+    },
+    "maintenance": {
+      "title": "Vehicle maintenance",
+      "description": "Service schedule for every car and bike, with alerts before a service falls due.",
+      "km": "{value} km",
+      "every": "Every {km}",
+      "odometer": "Odo {km}",
+      "dueIn": "Due in {km}",
+      "overdueBy": "Overdue by {km}",
+      "left": "{km} left",
+      "over": "{km} over",
+      "daysLeft": "{count, plural, one {≈ # day left} other {≈ # days left}}",
+      "daysLate": "{count, plural, one {≈ # day late} other {≈ # days late}}",
+      "dueToday": "Due today",
+      "markDone": "Mark done",
+      "markedDone": "{service} logged for {plate}",
+      "services": {
+        "periodic": "Periodic maintenance",
+        "tyres": "Tyre rotation / check",
+        "tyresCar": "Tyre rotation",
+        "tyresBike": "Tyre check",
+        "brakeOil": "Brake oil",
+        "gearOil": "Gear oil",
+        "tuning": "General tuning"
+      },
+      "status": {
+        "overdue": "Overdue",
+        "dueSoon": "Due soon",
+        "ok": "On schedule"
+      },
+      "kpi": {
+        "overdue": "Overdue services",
+        "overdueHint": "Past the service interval",
+        "dueSoon": "Due soon",
+        "dueSoonHint": "Within 10% of the interval",
+        "vehicles": "Vehicles tracked",
+        "vehiclesHint": "{cars} cars · {bikes} bikes",
+        "onSchedule": "On schedule",
+        "onScheduleHint": "Services not overdue"
+      },
+      "filters": {
+        "all": "All",
+        "cars": "Cars",
+        "bikes": "Bikes"
+      },
+      "alerts": {
+        "title": "Maintenance alerts",
+        "subtitle": "{count, plural, =0 {Nothing due} one {# service needs attention} other {# services need attention}}",
+        "empty": "No services are due. Every vehicle is on schedule."
+      },
+      "schedule": {
+        "title": "Service schedule",
+        "subtitle": "Interval between services, in km",
+        "service": "Service",
+        "note": "Periodic maintenance covers engine oil and filter. A service is flagged as due soon when less than 10% of its interval is left."
+      },
+      "recent": {
+        "title": "Recently serviced",
+        "today": "Today",
+        "daysAgo": "{count, plural, one {# day ago} other {# days ago}}"
+      },
+      "fleet": {
+        "cars": "Cars ({count})",
+        "bikes": "Bikes ({count})",
+        "statusFilter": "Filter by status",
+        "allStatuses": "All statuses",
+        "search": "Search plate, model, driver",
+        "vehicle": "Vehicle",
+        "odometer": "Odometer",
+        "empty": "No vehicles match these filters."
+      }
     }
   }
 }
