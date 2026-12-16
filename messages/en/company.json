@@ -2206,6 +2206,7 @@
       },
       "schedule": {
         "title": "Service schedule",
+        "subtitle": "Interval between services, in km",
         "service": "Service",
         "note": "Periodic maintenance covers engine oil and filter. A service is flagged as due soon when less than 10% of its interval is left."
       },
@@ -2222,7 +2223,6 @@
         "search": "Search plate, model, driver",
         "vehicle": "Vehicle",
         "odometer": "Odometer",
-        "status": "Status",
         "empty": "No vehicles match these filters."
       }
     }

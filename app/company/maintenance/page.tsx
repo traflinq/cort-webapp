@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { AlertTriangle, Car, CheckCircle2, Clock, Motorbike, Wrench } from "@/app/components/icons";
@@ -106,7 +106,7 @@ export default function CompanyMaintenancePage() {
       </KpiGrid>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-        <Card className="xl:col-span-2 !p-0">
+        <Card className="flex flex-col xl:col-span-2 !p-0">
           <div className={cn(TABLE_TOP_BAR_CLASS, "flex flex-wrap items-center justify-between gap-3")}>
             <div>
               <h2 className="text-sm font-semibold text-fg">{t("alerts.title")}</h2>
@@ -126,11 +126,13 @@ export default function CompanyMaintenancePage() {
               {t("alerts.empty")}
             </div>
           ) : (
-            <ul className="max-h-[520px] divide-y divide-line overflow-y-auto">
+            // The list scrolls inside the card, so the card takes the height of the column beside it.
+            <div className="relative min-h-[420px] flex-1">
+            <ul className="absolute inset-0 divide-y divide-line overflow-y-auto">
               {alerts.map((s) => (
-                <li key={doneKey(s.vehicle.id, s.service)} className="flex flex-wrap items-center gap-3 px-4 py-3 sm:px-5">
+                <li key={doneKey(s.vehicle.id, s.service)} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:px-5">
                   <KindIcon kind={s.vehicle.kind} className={s.status === "overdue" ? "bg-danger-soft text-danger-ink" : "bg-warning-soft text-warning-ink"} />
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-[12rem] flex-1">
                     <p className="truncate text-sm font-medium text-fg">
                       {serviceLabel(s.vehicle.kind, s.service)}
                       <span className="font-normal text-fg-muted"> · {s.vehicle.plate}</span>
@@ -139,40 +141,44 @@ export default function CompanyMaintenancePage() {
                       {s.vehicle.model} · {s.vehicle.assignee} · {s.vehicle.city}
                     </p>
                   </div>
-                  <div className="flex flex-col items-end gap-1 text-end">
-                    <Badge tone={STATUS_TONE[s.status]} size="sm" dot>
-                      {dueText(s)}
-                    </Badge>
-                    <span className="text-xs text-fg-muted tabular-nums">
-                      {t("odometer", { km: km(s.vehicle.odometerKm) })} · {daysText(s)}
-                    </span>
+                  <div className="flex w-full items-center justify-between gap-3 ps-12 sm:w-auto sm:ps-0">
+                    <div className="flex flex-col items-start gap-1 sm:items-end sm:text-end">
+                      <Badge tone={STATUS_TONE[s.status]} size="sm" dot>
+                        {dueText(s)}
+                      </Badge>
+                      <span className="text-xs text-fg-muted tabular-nums">
+                        {t("odometer", { km: km(s.vehicle.odometerKm) })} · {daysText(s)}
+                      </span>
+                    </div>
+                    <Button size="sm" variant="outline" onClick={() => markDone(s)}>
+                      {t("markDone")}
+                    </Button>
                   </div>
-                  <Button size="sm" variant="outline" onClick={() => markDone(s)}>
-                    {t("markDone")}
-                  </Button>
                 </li>
               ))}
             </ul>
+            </div>
           )}
         </Card>
 
         <div className="space-y-6">
-          <Card>
+          <Card className="h-auto">
             <SectionTitle icon={<Wrench />}>{t("schedule.title")}</SectionTitle>
+            <p className="-mt-1 mb-2 text-xs text-fg-muted">{t("schedule.subtitle")}</p>
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-line text-xs text-fg-muted">
                   <th className="py-2 text-start font-medium">{t("schedule.service")}</th>
-                  <th className="py-2 text-end font-medium">{t("filters.cars")}</th>
-                  <th className="py-2 text-end font-medium">{t("filters.bikes")}</th>
+                  <th className="py-2 ps-3 text-end font-medium">{t("filters.cars")}</th>
+                  <th className="py-2 ps-3 text-end font-medium">{t("filters.bikes")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
                 {SERVICE_KEYS.map((s) => (
                   <tr key={s}>
                     <td className="py-2 text-fg">{s === "tyres" ? t("services.tyres") : t(`services.${s}`)}</td>
-                    <td className="py-2 text-end tabular-nums text-fg-secondary">{t("every", { km: km(SERVICE_INTERVALS_KM.car[s]) })}</td>
-                    <td className="py-2 text-end tabular-nums text-fg-secondary">{t("every", { km: km(SERVICE_INTERVALS_KM.bike[s]) })}</td>
+                    <td className="whitespace-nowrap py-2 ps-3 text-end tabular-nums text-fg-secondary">{km(SERVICE_INTERVALS_KM.car[s])}</td>
+                    <td className="whitespace-nowrap py-2 ps-3 text-end tabular-nums text-fg-secondary">{km(SERVICE_INTERVALS_KM.bike[s])}</td>
                   </tr>
                 ))}
               </tbody>
@@ -180,7 +186,7 @@ export default function CompanyMaintenancePage() {
             <p className="mt-3 text-xs text-fg-muted">{t("schedule.note")}</p>
           </Card>
 
-          <Card>
+          <Card className="h-auto">
             <SectionTitle icon={<CheckCircle2 />}>{t("recent.title")}</SectionTitle>
             <ul className="space-y-3">
               {recentlyServiced.map((s) => (
@@ -222,7 +228,9 @@ export default function CompanyMaintenancePage() {
               <option value="dueSoon">{t("status.dueSoon")}</option>
               <option value="ok">{t("status.ok")}</option>
             </Select>
-            <SearchInput value={search} onChange={setSearch} placeholder={t("fleet.search")} className="w-56" />
+            <div className="w-full sm:w-60">
+              <SearchInput value={search} onChange={setSearch} placeholder={t("fleet.search")} />
+            </div>
           </div>
         </div>
         <div className="overflow-x-auto">
@@ -232,12 +240,11 @@ export default function CompanyMaintenancePage() {
                 <th className={cn(TABLE_HEADER_CELL_CLASS, "text-start")}>{t("fleet.vehicle")}</th>
                 <th className={cn(TABLE_HEADER_CELL_CLASS, "text-end")}>{t("fleet.odometer")}</th>
                 {SERVICE_KEYS.map((s) => (
-                  <th key={s} className={cn(TABLE_HEADER_CELL_CLASS, "text-start")}>
+                  <th key={s} className={cn(TABLE_HEADER_CELL_CLASS, "px-3 text-start")}>
                     {serviceLabel(fleetKind, s)}
                     <span className="block font-normal">{t("every", { km: km(SERVICE_INTERVALS_KM[fleetKind][s]) })}</span>
                   </th>
                 ))}
-                <th className={cn(TABLE_HEADER_CELL_CLASS, "text-start")}>{t("fleet.status")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -247,12 +254,12 @@ export default function CompanyMaintenancePage() {
                 fleetRows.map(({ vehicle, services, status }) => (
                   <tr key={vehicle.id} className="hover:bg-subtle/60">
                     <td className={TABLE_CELL_CLASS}>
-                      <VehicleCell vehicle={vehicle} />
+                      <VehicleCell vehicle={vehicle} badge={<Badge tone={STATUS_TONE[status]} size="sm" dot>{t(`status.${status}`)}</Badge>} />
                     </td>
-                    <td className={cn(TABLE_CELL_CLASS, "text-end text-fg-secondary")}>{km(vehicle.odometerKm)}</td>
+                    <td className={cn(TABLE_CELL_CLASS, "whitespace-nowrap text-end text-fg-secondary")}>{km(vehicle.odometerKm)}</td>
                     {services.map((s) => (
-                      <td key={s.service} className={TABLE_CELL_CLASS}>
-                        <div className="min-w-[7.5rem]">
+                      <td key={s.service} className={cn(TABLE_CELL_CLASS, "px-3")}>
+                        <div className="min-w-[6.5rem]">
                           <p className={cn("text-xs font-medium", STATUS_TEXT[s.status])}>
                             {s.status === "overdue" ? t("over", { km: km(s.remainingKm) }) : t("left", { km: km(s.remainingKm) })}
                           </p>
@@ -262,11 +269,6 @@ export default function CompanyMaintenancePage() {
                         </div>
                       </td>
                     ))}
-                    <td className={TABLE_CELL_CLASS}>
-                      <Badge tone={STATUS_TONE[status]} size="sm" dot>
-                        {t(`status.${status}`)}
-                      </Badge>
-                    </td>
                   </tr>
                 ))
               )}
@@ -278,12 +280,15 @@ export default function CompanyMaintenancePage() {
   );
 }
 
-function VehicleCell({ vehicle }: { vehicle: DemoVehicle }) {
+function VehicleCell({ vehicle, badge }: { vehicle: DemoVehicle; badge: ReactNode }) {
   return (
     <div className="flex items-center gap-3">
       <KindIcon kind={vehicle.kind} className="size-8" />
       <div className="min-w-0">
-        <p className="whitespace-nowrap font-medium text-fg">{vehicle.plate}</p>
+        <p className="flex items-center gap-2 whitespace-nowrap font-medium text-fg">
+          {vehicle.plate}
+          {badge}
+        </p>
         <p className="whitespace-nowrap text-xs text-fg-muted">
           {vehicle.model} {vehicle.year} · {vehicle.assignee}
         </p>
