@@ -55,6 +55,8 @@ export interface QueryDriverParams {
     company_id?: number;
     driver_type?: DriverType;
     status?: string;
+    /** Available list only: who is free during this booking's time window. */
+    for_booking_id?: number;
 }
 
 export interface Driver {

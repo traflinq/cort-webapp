@@ -245,8 +245,10 @@ export function usePendingBookings() {
       setResourcesLoading(true);
       try {
         const [carsRes, driversRes] = await Promise.all([
-          apiClient.getAvailableVehicles({ limit: 100 }),
-          apiClient.getAvailableDrivers({ limit: 100, driver_type: DriverType.CHAUFFEUR }),
+          // Free during this booking's own time window, so a car or driver booked
+          // on another day can still be picked.
+          apiClient.getAvailableVehicles({ limit: 100, for_booking_id: booking.id }),
+          apiClient.getAvailableDrivers({ limit: 100, driver_type: DriverType.CHAUFFEUR, for_booking_id: booking.id }),
         ]);
         const cars = [...unwrapList<AssignableVehicle>(carsRes).rows];
         const drivers = [...unwrapList<AssignableDriver>(driversRes).rows];
