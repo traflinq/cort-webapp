@@ -208,6 +208,14 @@ export interface FuelPriceHistoryEntry {
     effective_from: string;
 }
 
+/** Whether petrol / diesel still need saving since the last 1st or 16th (PKT). */
+export interface FuelPriceReminder {
+    due: boolean;
+    period_start: string;
+    period_day: 1 | 16;
+    pending: Array<'PETROL' | 'DIESEL'>;
+}
+
 export interface FuelPriceHistoryResponse {
     data: FuelPriceHistoryEntry[];
     statusCode: number;

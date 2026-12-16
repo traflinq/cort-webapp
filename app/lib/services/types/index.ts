@@ -124,6 +124,7 @@ export type {
     SystemSettingResponse,
     FuelPriceHistoryEntry,
     FuelPriceHistoryResponse,
+    FuelPriceReminder,
     ShuttleContractRoute,
     ShuttleContract,
     CreateShuttleContractRequest,

@@ -49,6 +49,7 @@ import {
     ChauffeurContractResponse, CreateChauffeurContractRequest, SingleChauffeurContractResponse, UpdateChauffeurContractRequest,
     SystemSettingResponse,
     FuelPriceHistoryResponse,
+    FuelPriceReminder,
     ShuttleContract,
     ShuttleContractRoute,
     CreateShuttleContractRequest,
@@ -1084,6 +1085,11 @@ class ApiClient {
             method: 'PUT',
             body: JSON.stringify(data),
         });
+        return res.data;
+    }
+
+    async getFuelPriceReminder(): Promise<FuelPriceReminder> {
+        const res = await this.request<{ data: FuelPriceReminder }>('/system-settings/fuel-price-reminder');
         return res.data;
     }
 
