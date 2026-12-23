@@ -9,14 +9,39 @@ export function useVendorLogColumns({ showVendor = false, showDriver = false, sh
   return useMemo<DataTableColumn<VendorLogRow>[]>(() => {
     const cols: DataTableColumn<VendorLogRow>[] = [
       {
-        key: "date",
-        header: "Date",
-        cell: (log) => (
-          <div className="whitespace-nowrap">
-            <div className="text-fg">{formatDate(log.date)}</div>
-            <div className="text-xs text-fg-muted">{formatTime(log.date)}</div>
-          </div>
-        ),
+        key: "trip_date",
+        header: "Trip date",
+        cell: (log) => {
+          // Shuttle rows cover a whole invoiced period rather than a single trip.
+          if (log.type === "SHUTTLE") {
+            return (
+              <div className="whitespace-nowrap">
+                <div className="text-fg">{formatDate(log.trip_date)}</div>
+                {log.trip_end_date && <div className="text-xs text-fg-muted">to {formatDate(log.trip_end_date)}</div>}
+              </div>
+            );
+          }
+          const tripDate = log.trip_date ?? log.date;
+          return (
+            <div className="whitespace-nowrap">
+              <div className="text-fg">{formatDate(tripDate)}</div>
+              <div className="text-xs text-fg-muted">{formatTime(tripDate)}</div>
+            </div>
+          );
+        },
+      },
+      {
+        key: "invoice_created_at",
+        header: "Invoice created",
+        cell: (log) =>
+          log.invoice_created_at ? (
+            <div className="whitespace-nowrap">
+              <div className="text-fg">{formatDate(log.invoice_created_at)}</div>
+              <div className="text-xs text-fg-muted">{formatTime(log.invoice_created_at)}</div>
+            </div>
+          ) : (
+            <span className="text-fg-muted">—</span>
+          ),
       },
       {
         key: "settled_at",
