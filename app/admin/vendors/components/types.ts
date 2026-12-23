@@ -6,7 +6,14 @@ export type VendorLogType = "CHAUFFEUR" | "SHUTTLE";
 export interface VendorLogRow {
   id: number | string;
   type: VendorLogType;
+  /** Sort/filter date: trip start for chauffeur rows, invoice creation for shuttle rows. */
   date: string;
+  /** Chauffeur: trip start. Shuttle: first day of the invoiced period. */
+  trip_date?: string | null;
+  /** Shuttle only: last day of the invoiced period. */
+  trip_end_date?: string | null;
+  /** When the invoice was generated, null if not invoiced yet. */
+  invoice_created_at?: string | null;
   settled_at?: string | null;
   vehicle?: string | null;
   vendor_name?: string | null;
