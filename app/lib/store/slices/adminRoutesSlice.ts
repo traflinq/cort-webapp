@@ -566,8 +566,9 @@ export const adminRoutesSlice = createSlice({
                 state.actionError = action.payload as string;
             })
             // Assignments
-            .addCase(fetchRouteAssignments.pending, (state) => {
-                state.assignments = []; // clear so previous route's roster doesn't flash
+            .addCase(fetchRouteAssignments.pending, (state, action) => {
+                // Clear so the previous route's roster doesn't flash; keep it when refreshing the same route.
+                if (state.assignments.some((a) => a.route_id !== action.meta.arg)) state.assignments = [];
             })
             .addCase(fetchRouteAssignments.fulfilled, (state, action) => {
                 state.assignments = action.payload;

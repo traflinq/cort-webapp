@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { MapPin, UserMinus, UserPlus, Users } from "@/app/components/icons";
+import { ArrowLeftRight, MapPin, UserMinus, UserPlus, Users } from "@/app/components/icons";
 import { toast } from 'sonner';
 import {
     Badge,
@@ -21,15 +21,18 @@ import {
 import { useConfirm } from '@/app/lib/hooks/useConfirm';
 import { useAppDispatch, useAppSelector } from '@/app/lib/store/hooks';
 import {
+    fetchAdminRoute,
     fetchRouteAssignments,
     assignEmployeeToRoute,
     removeEmployeeFromRoute,
     selectRouteAssignments,
     selectAssignmentStatus,
+    type EmployeeAssignment,
     type Route,
 } from '@/app/lib/store/slices/adminRoutesSlice';
 import { fetchEmployees, selectEmployees } from '@/app/lib/store/slices/employeeSlice';
 import { format12h, initials } from '../../RouteCommandBar';
+import TransferRiderDialog from './TransferRiderDialog';
 import { getOfficeStops } from '@/app/lib/utils/routeStops';
 
 export default function RosteringTab({ route, canEdit }: { route: Route; canEdit: boolean }) {
@@ -44,6 +47,7 @@ export default function RosteringTab({ route, canEdit }: { route: Route; canEdit
     const [selectedOfficeStopId, setSelectedOfficeStopId] = useState<number | ''>('');
     const [search, setSearch] = useState('');
     const [removingUserId, setRemovingUserId] = useState<string | null>(null);
+    const [transferring, setTransferring] = useState<EmployeeAssignment | null>(null);
 
     // A route may have multiple OFFICE-type stops (multi-office shuttle support).
     const officeStops = getOfficeStops(route.route_stops ?? []);
@@ -298,15 +302,24 @@ export default function RosteringTab({ route, canEdit }: { route: Route; canEdit
                                             </div>
                                             {hasMultipleOffices && officeName && <Badge tone="purple" size="sm">{officeName}</Badge>}
                                             {canEdit && (
-                                                <IconButton
-                                                    label={`Remove ${name} from this route`}
-                                                    size="icon-xs"
-                                                    className="shrink-0 text-danger-ink hover:bg-danger-soft hover:text-danger-ink md:opacity-0 md:transition-opacity md:group-hover:opacity-100 md:focus-visible:opacity-100"
-                                                    onClick={() => void handleRemove(assignment.user_id, name)}
-                                                    loading={removingUserId === assignment.user_id}
-                                                >
-                                                    <UserMinus />
-                                                </IconButton>
+                                                <div className="flex shrink-0 items-center gap-1 md:opacity-0 md:transition-opacity md:group-hover:opacity-100 md:focus-within:opacity-100">
+                                                    <IconButton
+                                                        label={`Transfer ${name} to another stop or route`}
+                                                        size="icon-xs"
+                                                        onClick={() => setTransferring(assignment)}
+                                                    >
+                                                        <ArrowLeftRight />
+                                                    </IconButton>
+                                                    <IconButton
+                                                        label={`Remove ${name} from this route`}
+                                                        size="icon-xs"
+                                                        className="text-danger-ink hover:bg-danger-soft hover:text-danger-ink"
+                                                        onClick={() => void handleRemove(assignment.user_id, name)}
+                                                        loading={removingUserId === assignment.user_id}
+                                                    >
+                                                        <UserMinus />
+                                                    </IconButton>
+                                                </div>
                                             )}
                                         </li>
                                     );
@@ -315,6 +328,20 @@ export default function RosteringTab({ route, canEdit }: { route: Route; canEdit
                         </Card>
                     ))}
                 </div>
+            )}
+
+            {transferring && (
+                <TransferRiderDialog
+                    key={transferring.user_id}
+                    route={route}
+                    rider={transferring}
+                    othersAtStop={assignments.filter((a) => a.pickup_stop_id === transferring.pickup_stop_id && a.user_id !== transferring.user_id).length}
+                    onClose={() => setTransferring(null)}
+                    onTransferred={() => {
+                        dispatch(fetchRouteAssignments(route.id));
+                        dispatch(fetchAdminRoute(route.id));
+                    }}
+                />
             )}
         </div>
     );
