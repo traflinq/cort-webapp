@@ -206,7 +206,7 @@ export function useBookingActions({
       const ok = await confirm({
         title: "Regenerate the invoice?",
         message: `Save these overrides for ${label(selectedBooking)} and regenerate its invoice?`,
-        consequences: ["The existing invoice is deleted", "A new invoice is generated from the new values", "This cannot be undone"],
+        consequences: ["The existing invoice is overwritten with the new values", "Its number and date stay the same", "This cannot be undone"],
         destructive: true,
         confirmLabel: "Regenerate invoice",
       });

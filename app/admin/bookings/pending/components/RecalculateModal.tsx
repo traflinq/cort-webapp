@@ -289,7 +289,7 @@ export function RecalculateModal({ isOpen, onClose, onSubmit, booking, loading }
               <SectionTitle>What should happen after saving?</SectionTitle>
               <div role="radiogroup" aria-label="Save mode" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {modeOption("info", "Save info only", "Updates booking data and trip logs. The invoice stays unchanged.")}
-                {modeOption("recalculate", "Save & regenerate invoice", "Recalculates all financials and replaces the invoice with the new values.")}
+                {modeOption("recalculate", "Save & regenerate invoice", "Recalculates all financials and updates the invoice with the new values.")}
               </div>
             </section>
 
@@ -298,7 +298,7 @@ export function RecalculateModal({ isOpen, onClose, onSubmit, booking, loading }
                 <div role="alert" className="flex items-start gap-2 rounded-lg border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger-ink">
                   <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                   <span>
-                    This <strong>deletes the existing invoice</strong> and regenerates it with the new values. You will be asked to confirm.
+                    This <strong>overwrites the existing invoice</strong> with the new values. Its number and date stay the same. You will be asked to confirm.
                   </span>
                 </div>
 
